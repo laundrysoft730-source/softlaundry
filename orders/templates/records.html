@@ -1,0 +1,924 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Laundry | Order Records</title>
+
+<style>
+:root {
+    --blue: #1747c8;
+    --blue-dark: #1039a7;
+    --blue-light: #eef3ff;
+    --ink: #18243b;
+    --muted: #73809a;
+    --line: #e3e9f3;
+    --bg: #f3f6fb;
+    --white: #fff;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 28px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.page {
+    max-width: 1600px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.header p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.navigation a,
+.navigation button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--blue);
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.navigation a:hover,
+.navigation button:hover {
+    background: var(--blue-dark);
+    transform: translateY(-1px);
+}
+
+/* FILTER PANEL */
+
+.filter-panel {
+    background: var(--white);
+    padding: 21px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 15px rgba(24,36,59,.04);
+}
+
+.filter-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.filter-heading h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.filter-heading span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(140px, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.filter-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #52617a;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #dce3ef;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+    color: var(--ink);
+    font-size: 12px;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(23,71,200,.08);
+}
+
+.reset-btn {
+    height: 42px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 7px;
+    background: #edf0f5;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.reset-btn:hover { background: #dfe5ee; }
+
+.result-count {
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* RECORDS TABLE */
+
+.table-card {
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(24,36,59,.05);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.table-heading h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.table-heading span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+thead th {
+    padding: 15px 12px;
+    background: #f0f4fc;
+    color: #52617a;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+}
+
+tbody td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+}
+
+.item-row:hover td:not(.customer-cell) {
+    background: #f8faff;
+}
+
+.customer-cell {
+    background: #fbfcff;
+    border-right: 1px solid var(--line);
+    font-weight: 600;
+}
+
+.customer-name {
+    color: var(--blue);
+    font-weight: 800;
+}
+
+.money {
+    white-space: nowrap;
+    font-weight: 700;
+}
+
+.order-total td {
+    padding: 13px 12px;
+    background: var(--blue-light);
+    color: var(--ink);
+    font-weight: 800;
+    border-bottom: 3px solid var(--blue);
+}
+
+.order-total .total-label {
+    text-align: right;
+    color: var(--blue);
+    letter-spacing: .5px;
+}
+
+.order-total .money {
+    color: var(--blue);
+    white-space: nowrap;
+}
+
+/* ACTIONS */
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.action-link,
+.collect-btn,
+.payment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.action-link {
+    background: #eaf0ff;
+    color: var(--blue);
+}
+
+.action-link:hover { background: #dce6ff; }
+
+.edit-btn {
+    background: var(--blue);
+    color: white;
+}
+
+.edit-btn:hover { background: var(--blue-dark); }
+
+.collect-btn {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.collect-btn.collected {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.payment-form {
+    margin: 0;
+}
+
+.payment-btn {
+    border-radius: 20px;
+    padding: 8px 13px;
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.payment-btn.is-paid {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.payment-btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.empty {
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.no-results {
+    display: none;
+    padding: 35px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--line);
+}
+
+/* GRAND TOTAL */
+
+.grand-total {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 23px;
+    margin-top: 17px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.grand-total span {
+    color: var(--blue);
+    font-size: 21px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1050px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    body { padding: 13px; }
+
+    .header {
+        align-items: flex-start;
+    }
+
+    .header h1 { font-size: 23px; }
+
+    .navigation {
+        width: 100%;
+    }
+
+    .navigation a,
+    .navigation button {
+        flex: 1;
+        padding: 11px 9px;
+        font-size: 11px;
+    }
+
+    .filter-panel { padding: 15px; }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-heading span { display: none; }
+
+    .table-heading { padding: 15px; }
+
+    .grand-total {
+        justify-content: space-between;
+        gap: 8px;
+        padding: 17px;
+        font-size: 12px;
+    }
+
+    .grand-total span { font-size: 17px; }
+}
+
+/* PRINT */
+
+@media print {
+    body {
+        padding: 0;
+        background: white;
+    }
+
+    .no-print { display: none !important; }
+
+    .table-card {
+        overflow: visible;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .table-wrap { overflow: visible; }
+
+    table {
+        min-width: 100%;
+        font-size: 9px;
+    }
+
+    thead th,
+    tbody td {
+        padding: 7px 5px;
+    }
+
+    .order-total {
+        page-break-inside: avoid;
+    }
+
+    .grand-total {
+        border: 1px solid #ccc;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+    <div class="header">
+        <div>
+            <h1>Order Records</h1>
+            <p>Soft Laundry — Complete Order Register</p>
+        </div>
+
+        <div class="navigation no-print">
+            <a href="{% url 'orders:home' %}">Dashboard</a>
+            <a href="{% url 'orders:order_create' %}">+ New Order</a>
+            <button type="button" onclick="window.print()">Print Records</button>
+        </div>
+    </div>
+
+    <div class="filter-panel no-print">
+
+        <div class="filter-heading">
+            <h2>Search and Filter Orders</h2>
+            <span>Find customer records quickly</span>
+        </div>
+
+        <div class="filter-grid">
+
+            <div class="filter-field">
+                <label>Customer Name</label>
+                <input type="search" id="name-search"
+                       placeholder="Search customer..."
+                       oninput="filterOrders()">
+            </div>
+
+            <div class="filter-field">
+                <label>Payment Status</label>
+                <select id="payment-filter" onchange="filterOrders()">
+                    <option value="all">All Payments</option>
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label>Collection Status</label>
+                <select id="collection-filter" onchange="filterOrders()">
+                    <option value="all">All Orders</option>
+                    <option value="collected">Collected</option>
+                    <option value="uncollected">Uncollected</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label>Order Date</label>
+                <input type="date" id="date-filter"
+                       onchange="filterOrders()">
+            </div>
+
+            <button type="button" class="reset-btn" onclick="resetFilters()">
+                Reset
+            </button>
+
+        </div>
+
+        <div class="result-count" id="result-count">
+            Showing all orders
+        </div>
+
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-heading">
+            <h2>All Orders</h2>
+            <span>Newest records first</span>
+        </div>
+
+        <div class="table-wrap">
+
+            <table id="records-table">
+
+                <thead>
+                    <tr>
+                        <th>Entry</th>
+                        <th>Date</th>
+                        <th>Contact</th>
+                        <th>Customer</th>
+                        <th>Garment / Service</th>
+                        <th>Qty</th>
+                        <th>Price (₦)</th>
+                        <th>Collection Date</th>
+                        <th>Payment</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for order in orders %}
+                {% with garments=order.garments.all %}
+
+                    {% if garments %}
+
+                        {% for item in garments %}
+
+                        <tr class="item-row"
+                            data-order-id="{{ order.id }}"
+                            data-customer="{{ order.customer_name|lower }}"
+                            data-date="{{ order.created_at|date:'Y-m-d' }}">
+
+                            {% if forloop.first %}
+
+                            <td class="customer-cell"
+                                rowspan="{{ garments|length }}">
+                                #{{ forloop.parentloop.counter }}
+                            </td>
+
+                            <td class="customer-cell"
+                                rowspan="{{ garments|length }}">
+                                {{ order.created_at|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="customer-cell"
+                                rowspan="{{ garments|length }}">
+                                {{ order.customer_phone }}
+                            </td>
+
+                            <td class="customer-cell customer-name"
+                                rowspan="{{ garments|length }}">
+                                {{ order.customer_name }}
+                            </td>
+
+                            {% endif %}
+
+                            <td>
+                                {{ item.garment_name }} /
+                                {{ item.get_service_display|default:item.service }}
+                            </td>
+
+                            <td>{{ item.quantity }}</td>
+
+                            <td class="money">
+                                {{ item.line_total|floatformat:2 }}
+                            </td>
+
+                            {% if forloop.first %}
+
+                            <td class="customer-cell collection-cell"
+                                rowspan="{{ garments|length }}">
+                                {{ order.collection_date|date:"d/m/Y"|default:"—" }}
+                            </td>
+
+                            <td class="customer-cell payment-cell"
+                                rowspan="{{ garments|length }}">
+                                <form method="POST"
+                                      action="{% url 'orders:toggle_payment' order.id %}"
+                                      class="payment-form">
+                                    {% csrf_token %}
+
+                                    {% if order.payment_status == "Paid" %}
+                                        <input type="hidden" name="status" value="unpaid">
+                                        <button type="submit"
+                                                class="payment-btn is-paid"
+                                                data-order-id="{{ order.id }}">
+                                            Paid
+                                        </button>
+                                    {% else %}
+                                        <input type="hidden" name="status" value="paid">
+                                        <button type="submit"
+                                                class="payment-btn"
+                                                data-order-id="{{ order.id }}">
+                                            Unpaid
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+
+                            <td class="customer-cell no-print actions-cell"
+                                rowspan="{{ garments|length }}">
+                                <div class="actions">
+
+                                    <a class="action-link edit-btn"
+                                       href="{% url 'orders:order_edit' order.id %}">
+                                        Edit
+                                    </a>
+
+                                    <a class="action-link"
+                                       href="{% url 'orders:order_receipt' order.id %}"
+                                       target="_blank">
+                                        Receipt
+                                    </a>
+
+                                    <button type="button"
+                                            class="collect-btn"
+                                            data-order-id="{{ order.id }}"
+                                            onclick="toggleCollected(this)">
+                                        Uncollected
+                                    </button>
+
+                                </div>
+                            </td>
+
+                            {% endif %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                        <tr class="order-total"
+                            data-order-id="{{ order.id }}"
+                            data-customer="{{ order.customer_name|lower }}"
+                            data-date="{{ order.created_at|date:'Y-m-d' }}">
+
+                            <td colspan="6" class="total-label">
+                                ORDER TOTAL
+                            </td>
+
+                            <td class="money">
+                                ₦{{ order.total_amount|floatformat:2 }}
+                            </td>
+
+                            <td colspan="3"></td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr class="item-row"
+                            data-order-id="{{ order.id }}"
+                            data-customer="{{ order.customer_name|lower }}"
+                            data-date="{{ order.created_at|date:'Y-m-d' }}">
+
+                            <td>#{{ forloop.counter }}</td>
+                            <td>{{ order.created_at|date:"d/m/Y" }}</td>
+                            <td>{{ order.customer_phone }}</td>
+                            <td class="customer-name">{{ order.customer_name }}</td>
+                            <td colspan="3">No individual garment records</td>
+
+                            <td>
+                                {{ order.collection_date|date:"d/m/Y"|default:"—" }}
+                            </td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{% url 'orders:toggle_payment' order.id %}"
+                                      class="payment-form">
+                                    {% csrf_token %}
+
+                                    {% if order.payment_status == "Paid" %}
+                                        <input type="hidden" name="status" value="unpaid">
+                                        <button type="submit"
+                                                class="payment-btn is-paid"
+                                                data-order-id="{{ order.id }}">
+                                            Paid
+                                        </button>
+                                    {% else %}
+                                        <input type="hidden" name="status" value="paid">
+                                        <button type="submit"
+                                                class="payment-btn"
+                                                data-order-id="{{ order.id }}">
+                                            Unpaid
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+
+                            <td class="no-print">
+                                <div class="actions">
+
+                                    <a class="action-link edit-btn"
+                                       href="{% url 'orders:order_edit' order.id %}">
+                                        Edit
+                                    </a>
+
+                                    <a class="action-link"
+                                       href="{% url 'orders:order_receipt' order.id %}"
+                                       target="_blank">
+                                        Receipt
+                                    </a>
+
+                                    <button type="button"
+                                            class="collect-btn"
+                                            data-order-id="{{ order.id }}"
+                                            onclick="toggleCollected(this)">
+                                        Uncollected
+                                    </button>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endif %}
+
+                {% endwith %}
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="10" class="empty">
+                            No orders have been recorded yet.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="no-results" id="no-results">
+            No orders match your search or selected filters.
+        </div>
+
+    </div>
+
+    <div class="grand-total" id="grand-total">
+        GRAND TOTAL:
+        <span>₦{{ grand_total|floatformat:2 }}</span>
+    </div>
+
+</div>
+
+<script>
+/* COLLECTION TRACKING — KEPT AS BEFORE */
+
+function updateCollectionButton(button, collected) {
+    button.textContent = collected ? "Collected" : "Uncollected";
+    button.classList.toggle("collected", collected);
+}
+
+function toggleCollected(button) {
+    const id = button.dataset.orderId;
+    const key = "softLaundryCollected_" + id;
+    const collected = !button.classList.contains("collected");
+
+    localStorage.setItem(key, String(collected));
+    updateCollectionButton(button, collected);
+    filterOrders();
+}
+
+/* PAYMENT STATUS — NOW READS FROM DJANGO DATABASE */
+
+function getPaymentStatus(id) {
+    const button = document.querySelector(
+        '.payment-btn[data-order-id="' + id + '"]'
+    );
+
+    return button && button.classList.contains("is-paid")
+        ? "paid" : "unpaid";
+}
+
+/* COLLECTION STATUS */
+
+function getCollectionStatus(id) {
+    const saved = localStorage.getItem("softLaundryCollected_" + id);
+
+    if (saved !== null) {
+        return saved === "true" ? "collected" : "uncollected";
+    }
+
+    const button = document.querySelector(
+        '.collect-btn[data-order-id="' + id + '"]'
+    );
+
+    return button && button.classList.contains("collected")
+        ? "collected" : "uncollected";
+}
+
+/* SEARCH AND FILTER */
+
+function filterOrders() {
+    const search = document.getElementById("name-search")
+        .value.trim().toLowerCase();
+
+    const payment = document.getElementById("payment-filter").value;
+    const collection = document.getElementById("collection-filter").value;
+    const date = document.getElementById("date-filter").value;
+
+    const rows = document.querySelectorAll(
+        "#records-table tbody tr[data-order-id]"
+    );
+
+    const orders = new Map();
+
+    rows.forEach(row => {
+        const id = row.dataset.orderId;
+
+        if (!orders.has(id)) {
+            orders.set(id, {
+                rows: [],
+                customer: row.dataset.customer || "",
+                date: row.dataset.date || ""
+            });
+        }
+
+        orders.get(id).rows.push(row);
+    });
+
+    let visibleCount = 0;
+
+    orders.forEach((order, id) => {
+        const matchesName = order.customer.includes(search);
+
+        const matchesPayment =
+            payment === "all" || getPaymentStatus(id) === payment;
+
+        const matchesCollection =
+            collection === "all" || getCollectionStatus(id) === collection;
+
+        const matchesDate = !date || order.date === date;
+
+        const show = matchesName &&
+                     matchesPayment &&
+                     matchesCollection &&
+                     matchesDate;
+
+        order.rows.forEach(row => {
+            row.style.display = show ? "" : "none";
+        });
+
+        if (show) visibleCount++;
+    });
+
+    document.getElementById("result-count").textContent =
+        "Showing " + visibleCount + " of " + orders.size + " orders";
+
+    document.getElementById("no-results").style.display =
+        visibleCount === 0 ? "block" : "none";
+
+    document.getElementById("grand-total").style.display =
+        visibleCount === 0 ? "none" : "flex";
+}
+
+function resetFilters() {
+    document.getElementById("name-search").value = "";
+    document.getElementById("payment-filter").value = "all";
+    document.getElementById("collection-filter").value = "all";
+    document.getElementById("date-filter").value = "";
+
+    filterOrders();
+}
+
+/* INITIAL PAGE LOAD */
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll(".collect-btn").forEach(button => {
+        const saved = localStorage.getItem(
+            "softLaundryCollected_" + button.dataset.orderId
+        );
+
+        if (saved !== null) {
+            updateCollectionButton(button, saved === "true");
+        }
+    });
+
+    filterOrders();
+});
+</script>
+
+</body>
+</html>

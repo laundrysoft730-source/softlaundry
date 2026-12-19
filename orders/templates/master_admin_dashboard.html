@@ -1,0 +1,1067 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Laundry | Master Admin</title>
+
+<style>
+:root {
+    --blue: #1747c8;
+    --blue2: #0b65d8;
+    --navy: #14213d;
+    --ink: #18243b;
+    --muted: #73809a;
+    --line: #e3e9f3;
+    --bg: #f3f6fb;
+    --white: #fff;
+    --green: #16834a;
+    --red: #c0392b;
+    --orange: #d97706;
+    --sidebar: 255px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+button, input { font: inherit; }
+
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar);
+    background: var(--navy);
+    color: white;
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 30px;
+}
+
+.brand-logo {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: var(--blue);
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.4px;
+}
+
+.brand-sub {
+    color: #a9b7d0;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.nav-label {
+    color: #8293b1;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    padding: 10px 12px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 13px;
+    color: #c5cee0;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 5px;
+    transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #263b61;
+    color: white;
+}
+
+.nav-icon {
+    width: 23px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid #344563;
+    padding-top: 18px;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 5px 17px;
+}
+
+.avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    background: #3159ad;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+.profile-name { font-size: 12px; font-weight: 700; }
+.profile-role { font-size: 11px; color: #a9b7d0; margin-top: 3px; }
+
+.logout {
+    display: block;
+    color: #ffc3c3;
+    text-decoration: none;
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.logout:hover { background: #442c3b; }
+
+/* MAIN */
+
+.main {
+    margin-left: var(--sidebar);
+    min-height: 100vh;
+}
+
+.topbar {
+    height: 72px;
+    background: white;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 35px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.topbar-title {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.topbar-title strong {
+    color: var(--ink);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.secure-label {
+    background: #eaf6ef;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+.mobile-menu {
+    display: none;
+    border: 0;
+    background: transparent;
+    font-size: 23px;
+    cursor: pointer;
+    color: var(--ink);
+}
+
+.content {
+    max-width: 1450px;
+    padding: 32px 35px 50px;
+    margin: auto;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+}
+
+.page-heading h1 {
+    font-size: 26px;
+    margin: 0 0 7px;
+    letter-spacing: -.7px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.month-label {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* MESSAGES */
+
+.messages { margin-bottom: 20px; }
+
+.message {
+    padding: 13px 16px;
+    border-radius: 9px;
+    background: #eaf2ff;
+    color: #1747a5;
+    font-size: 13px;
+    margin-bottom: 8px;
+    border: 1px solid #d6e5ff;
+}
+
+/* SECTIONS */
+
+.section {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 24px;
+    margin-bottom: 23px;
+    scroll-margin-top: 95px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 17px;
+    margin: 0 0 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.section-tag {
+    background: #edf3ff;
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+/* STATISTICS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.stat-card {
+    padding: 19px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: white;
+    min-width: 0;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.stat-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: #edf3ff;
+    color: var(--blue);
+    font-size: 17px;
+}
+
+.stat-value {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.6px;
+    overflow-wrap: anywhere;
+}
+
+.stat-description {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+.stat-card.highlight {
+    background: linear-gradient(135deg, #1747c8, #0b65d8);
+    color: white;
+    border: none;
+}
+
+.stat-card.highlight .stat-label,
+.stat-card.highlight .stat-description {
+    color: #dce8ff;
+}
+
+.stat-card.highlight .stat-icon {
+    background: rgba(255,255,255,.16);
+    color: white;
+}
+
+/* TABLE */
+
+.table-heading {
+    font-size: 14px;
+    margin: 28px 0 14px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    min-width: 570px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #f7f9fc;
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    font-weight: 800;
+}
+
+th, td {
+    text-align: left;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+td { font-size: 12px; }
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fafcff; }
+
+.branch-name { font-weight: 700; }
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status.active { background: #e9f7ef; color: var(--green); }
+.status.inactive { background: #fff0ef; color: var(--red); }
+
+/* FORMS */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field { min-width: 0; }
+
+.field.full { grid-column: 1 / -1; }
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #dce3ef;
+    border-radius: 8px;
+    padding: 0 13px;
+    background: white;
+    outline: none;
+    color: var(--ink);
+    font-size: 13px;
+    transition: .2s;
+}
+
+input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(23,71,200,.09);
+}
+
+input::placeholder { color: #a1aabb; }
+
+.form-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 9px 0 16px;
+    line-height: 1.6;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 8px;
+    background: var(--blue);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn:hover { background: var(--blue2); }
+
+.btn.secondary {
+    color: var(--blue);
+    background: #edf3ff;
+}
+
+.btn.secondary:hover { background: #dfeaff; }
+
+.btn.danger {
+    background: #fff0ef;
+    color: var(--red);
+}
+
+.btn.danger:hover { background: #ffe0dd; }
+
+.btn.success {
+    background: #e9f7ef;
+    color: var(--green);
+}
+
+.btn.success:hover { background: #d7f0e1; }
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 25px 0;
+}
+
+/* BRANCH SELECTION */
+
+.selected-branch {
+    margin-top: 18px;
+    border: 1px solid #cfe0ff;
+    background: #f5f8ff;
+    padding: 17px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.selected-branch-name {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.selected-branch-code {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* ACCESS */
+
+.access-box {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 19px;
+    margin-top: 15px;
+}
+
+.access-box h3 {
+    margin: 0 0 7px;
+    font-size: 14px;
+}
+
+.access-box p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0 0 17px;
+}
+
+.access-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.empty-state {
+    background: #f7f9fc;
+    border: 1px dashed #d3dcea;
+    padding: 22px;
+    text-align: center;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.footer {
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    padding: 10px 0 25px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1050px) {
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media(max-width:760px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        box-shadow: 5px 0 20px rgba(0,0,0,.12);
+    }
+
+    .sidebar.open { transform: translateX(0); }
+
+    .main { margin-left: 0; }
+
+    .topbar { padding: 0 18px; height: 65px; }
+
+    .mobile-menu { display: block; }
+
+    .content { padding: 25px 17px 40px; }
+
+    .page-heading h1 { font-size: 22px; }
+
+    .section { padding: 18px; }
+}
+
+@media(max-width:520px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+    .stat-card { padding: 13px; }
+    .stat-value { font-size: 19px; }
+    .stat-label { font-size: 10px; }
+    .stat-description { font-size: 10px; }
+    .form-grid, .access-grid { grid-template-columns: 1fr; }
+    .field.full { grid-column: auto; }
+    .secure-label { font-size: 9px; }
+}
+
+@media(max-width:370px) {
+    .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-logo">S</div>
+        <div>
+            <div class="brand-name">SOFT LAUNDRY</div>
+            <div class="brand-sub">Management System</div>
+        </div>
+    </div>
+
+    <div class="nav-label">MASTER ADMIN</div>
+
+    <a href="#overview" class="nav-link active">
+        <span class="nav-icon">▦</span>
+        System Overview
+    </a>
+
+
+    <div class="sidebar-bottom">
+        <div class="admin-profile">
+            <div class="avatar">M</div>
+            <div>
+                <div class="profile-name">Master Administrator</div>
+                <div class="profile-role">System Administration</div>
+            </div>
+        </div>
+<form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="logout">
+        ↪ &nbsp; Sign out
+    </button>
+</form>
+    </div>
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <div class="topbar-right">
+            <button class="mobile-menu" id="menuButton" type="button"
+                    aria-label="Open navigation">☰</button>
+            <div class="topbar-title">
+                Soft Laundry / <strong>Master Admin</strong>
+            </div>
+        </div>
+
+        <div class="secure-label">● Secure Admin Session</div>
+    </header>
+
+    <main class="content">
+
+        <div class="page-heading">
+            <div>
+                <h1>Master Admin Dashboard</h1>
+                <p>Monitor branch performance and manage system access.</p>
+            </div>
+
+            <div class="month-label">
+                {{ month_name }}
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- SYSTEM OVERVIEW -->
+
+        <section class="section" id="overview">
+
+            <div class="section-heading">
+                <div>
+                    <h2>System Overview</h2>
+                    <p>Combined performance across all branches for this month.</p>
+                </div>
+                <span class="section-tag">Monthly Report</span>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card highlight">
+                    <div class="stat-top">
+                        <span class="stat-label">Total Monthly Sales</span>
+                        <span class="stat-icon">₦</span>
+                    </div>
+                    <div class="stat-value">₦{{ total_sales|floatformat:2 }}</div>
+                    <div class="stat-description">Combined branch order value</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total Monthly Orders</span>
+                        <span class="stat-icon">▤</span>
+                    </div>
+                    <div class="stat-value">{{ total_orders }}</div>
+                    <div class="stat-description">Orders recorded this month</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Most Orders</span>
+                        <span class="stat-icon">↗</span>
+                    </div>
+                    <div class="stat-value">
+                        {% if most_orders %}{{ most_orders.branch.name }}{% else %}—{% endif %}
+                    </div>
+                    <div class="stat-description">
+                        {% if most_orders %}{{ most_orders.orders }} monthly orders{% else %}No data available{% endif %}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Fewest Orders</span>
+                        <span class="stat-icon">↘</span>
+                    </div>
+                    <div class="stat-value">
+                        {% if fewest_orders %}{{ fewest_orders.branch.name }}{% else %}—{% endif %}
+                    </div>
+                    <div class="stat-description">
+                        {% if fewest_orders %}{{ fewest_orders.orders }} monthly orders{% else %}No data available{% endif %}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Highest Sales</span>
+                        <span class="stat-icon">★</span>
+                    </div>
+                    <div class="stat-value">
+                        {% if highest_sales %}{{ highest_sales.branch.name }}{% else %}—{% endif %}
+                    </div>
+                    <div class="stat-description">
+                        {% if highest_sales %}₦{{ highest_sales.sales|floatformat:2 }}{% else %}No data available{% endif %}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Lowest Sales</span>
+                        <span class="stat-icon">⌄</span>
+                    </div>
+                    <div class="stat-value">
+                        {% if lowest_sales %}{{ lowest_sales.branch.name }}{% else %}—{% endif %}
+                    </div>
+                    <div class="stat-description">
+                        {% if lowest_sales %}₦{{ lowest_sales.sales|floatformat:2 }}{% else %}No data available{% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <h3 class="table-heading">Branch Performance</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Branch</th>
+                            <th>Monthly Orders</th>
+                            <th>Monthly Sales</th>
+                            <th>Branch Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in branch_statistics %}
+                        <tr>
+                            <td class="branch-name">{{ item.branch.name }}</td>
+                            <td>{{ item.orders }}</td>
+                            <td>₦{{ item.sales|floatformat:2 }}</td>
+                            <td>
+                                {% if item.branch.is_active %}
+                                <span class="status active">Active</span>
+                                {% else %}
+                                <span class="status inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">No branches have been created yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- BRANCH MANAGEMENT -->
+
+        <section class="section" id="branches">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Branch Management</h2>
+                    <p>Create branches and select a branch before managing it.</p>
+                </div>
+                <span class="section-tag">Branches</span>
+            </div>
+
+            <h3 class="table-heading" style="margin-top:0">Create New Branch</h3>
+
+            <form method="POST" class="form-grid">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_branch">
+
+                <div class="field">
+                    <label>Branch Name</label>
+                    <input name="branch_name" placeholder="e.g. Ikeja Branch" required>
+                </div>
+
+                <div class="field">
+                    <label>Branch Code</label>
+                    <input name="branch_code" placeholder="e.g. IKEJA01" required>
+                </div>
+
+                <div class="field">
+                    <label>Branch Password</label>
+                    <input type="password" name="branch_password"
+                           placeholder="Create branch password" required>
+                </div>
+
+                <div class="field">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password"
+                           placeholder="Repeat branch password" required>
+                </div>
+
+                <div class="field full">
+                    <p class="form-note">
+                        Each branch has its own login code and password.
+                        Creating a branch does not give it access to another branch's records.
+                    </p>
+                    <button type="submit" class="btn">＋ Create Branch</button>
+                </div>
+            </form>
+
+            <hr>
+
+            <h3 class="table-heading" style="margin-top:0">Select Branch to Manage</h3>
+
+            <p class="form-note">
+                Enter the exact branch code to select the branch you want to manage.
+            </p>
+
+            <form method="POST" class="form-grid">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="select_branch">
+
+                <div class="field">
+                    <label>Branch Code</label>
+                    <input name="branch_code"
+                           placeholder="Enter branch code" required>
+                </div>
+
+                <div class="field" style="align-self:end">
+                    <button type="submit" class="btn">
+                        Select Branch →
+                    </button>
+                </div>
+            </form>
+
+            {% if selected_branch %}
+            <div class="selected-branch">
+                <div>
+                    <div class="selected-branch-name">
+                        ✓ {{ selected_branch.name }}
+                    </div>
+                    <div class="selected-branch-code">
+                        Branch Code: {{ selected_branch.code }}
+                        ·
+                        {% if selected_branch.is_active %}Active{% else %}Inactive{% endif %}
+                    </div>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="leave_branch">
+                    <button type="submit" class="btn secondary">
+                        Leave Branch
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- ACCESS CONTROL -->
+
+        <section class="section" id="access">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Access Control</h2>
+                    <p>Control branch availability and branch login credentials.</p>
+                </div>
+                <span class="section-tag">Security</span>
+            </div>
+
+            {% if selected_branch %}
+
+            <div class="selected-branch">
+                <div>
+                    <div class="selected-branch-name">
+                        Managing: {{ selected_branch.name }}
+                    </div>
+                    <div class="selected-branch-code">
+                        {{ selected_branch.code }}
+                    </div>
+                </div>
+                {% if selected_branch.is_active %}
+                <span class="status active">Active</span>
+                {% else %}
+                <span class="status inactive">Inactive</span>
+                {% endif %}
+            </div>
+
+            <div class="access-grid">
+
+                <div class="access-box">
+                    <h3>Branch Availability</h3>
+                    <p>
+                        Control whether employees can log in to this branch.
+                    </p>
+
+                    <form method="POST"
+                          onsubmit="return confirm('Are you sure you want to change this branch status?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle_branch">
+
+                        <label>Confirm Branch Code</label>
+                        <input name="branch_code"
+                               placeholder="Enter branch code" required>
+
+                        {% if selected_branch.is_active %}
+                        <button type="submit" class="btn danger">
+                            Deactivate Branch
+                        </button>
+                        {% else %}
+                        <button type="submit" class="btn success">
+                            Activate Branch
+                        </button>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <div class="access-box">
+                    <h3>Reset Branch Password</h3>
+                    <p>
+                        Set a new login password without changing the branch code.
+                    </p>
+
+                    <form method="POST"
+                          onsubmit="return confirm('Are you sure you want to reset this branch password?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reset_password">
+
+                        <label>Confirm Branch Code</label>
+                        <input name="branch_code"
+                               placeholder="Enter branch code" required>
+
+                        <label>New Password</label>
+                        <input type="password" name="new_password"
+                               placeholder="Enter new password" required>
+
+                        <label>Confirm New Password</label>
+                        <input type="password" name="confirm_password"
+                               placeholder="Repeat new password" required>
+
+                        <button type="submit" class="btn">
+                            Reset Password
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+                <div style="font-size:25px;margin-bottom:9px">♙</div>
+                <strong>No Branch Selected</strong>
+                <p>
+                    Select a branch using its branch code in the
+                    Branch Management section before changing its access settings.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <div class="footer">
+            Soft Laundry Management System · Master Administration
+        </div>
+
+    </main>
+</div>
+
+<script>
+const sidebar = document.getElementById("sidebar");
+const menuButton = document.getElementById("menuButton");
+
+menuButton.addEventListener("click", function () {
+    sidebar.classList.toggle("open");
+});
+
+document.querySelectorAll(".nav-link").forEach(function(link) {
+    link.addEventListener("click", function() {
+        document.querySelectorAll(".nav-link").forEach(function(item) {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+        sidebar.classList.remove("open");
+    });
+});
+</script>
+
+</body>
+</html>

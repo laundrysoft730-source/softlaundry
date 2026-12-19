@@ -1,0 +1,388 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soft Laundry Receipt — {{ order.customer_name }}</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 14px;font-family:Arial,Helvetica,sans-serif;background:#f1f5f9;color:#0f172a}
+.receipt-shell{max-width:460px;margin:0 auto}
+.receipt{background:#fff;border-radius:10px;padding:24px 20px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+.receipt-header{text-align:center;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #cbd5e1}
+.hero-logo{display:block;width:240px;max-width:100%;height:auto;max-height:150px;object-fit:contain;margin:0 auto 6px}
+.receipt-tagline{margin:2px 0 0;font-size:13px;font-weight:600;font-style:italic;color:#1e3a8a}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #cbd5e1}
+.meta-cell small{display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:4px}
+.meta-cell strong{display:block;font-size:14px;font-weight:800;word-break:break-word}
+.meta-cell.wide{grid-column:1/-1}
+.items-table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.items-table th{font-size:11px;font-weight:800;color:#334155;padding:9px 3px;border-bottom:2px solid #94a3b8;text-align:left}
+.items-table td{padding:11px 3px;font-size:12px;font-weight:700;color:#0f172a;border-bottom:1px solid #e2e8f0;vertical-align:top}
+.col-service{text-align:right}
+.col-qty{text-align:center;white-space:nowrap}
+.col-money{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.totals-wrap{display:flex;justify-content:flex-end;padding-bottom:18px;margin-bottom:16px;border-bottom:1px solid #cbd5e1}
+.totals-table{width:100%;border-collapse:collapse;font-size:13px}
+.totals-table td{padding:7px 3px}
+.totals-label{color:#334155;font-weight:800;text-align:left}
+.totals-val{color:#0f172a;font-weight:900;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.logistics-row td{color:#1d4ed8;font-weight:800}
+.total-row td{padding-top:12px;border-top:2px solid #94a3b8;font-size:15px;font-weight:900}
+.balance-row td{padding-top:10px;border-top:1px solid #cbd5e1;font-size:14px;font-weight:900}
+.payment-box{font-size:13px;line-height:1.7}
+.payment-title{font-size:11px;font-weight:900;letter-spacing:.06em;color:#1d4ed8;margin-bottom:5px}
+.payment-line{font-weight:800;color:#0f172a}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.secondary-actions{display:flex;gap:8px;margin-top:8px}
+.btn{padding:11px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12px;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.secondary-actions .btn{flex:1}
+.message{margin:10px 0 0;font-size:12px;color:#475569;text-align:center}
+@media(max-width:380px){.receipt{padding:18px 12px}.items-table th,.items-table td{font-size:10px;padding:9px 2px}}
+@media print{@page{margin:5mm}body{background:#fff;padding:0}.receipt-shell{max-width:100%}.receipt{box-shadow:none;border-radius:0;padding:12px}.actions,.secondary-actions,.message{display:none!important}}
+</style>
+</head>
+
+<body>
+<div class="receipt-shell">
+
+<article class="receipt" id="receipt">
+
+<header class="receipt-header">
+<img class="hero-logo" src="{% static 'soft_laundry_logo.jpg' %}" alt="Soft Laundry" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';">
+<div id="logoFallback" style="display:none;font-size:24px;font-weight:900;color:#1d4ed8">Soft Laundry</div>
+<p class="receipt-tagline">Thanks for your patronage!</p>
+</header>
+
+<section class="meta-grid">
+<div class="meta-cell">
+<small>Receipt Date</small>
+<strong>{{ order.created_at|date:"d/m/Y"|default:"—" }}</strong>
+</div>
+<div class="meta-cell">
+<small>Customer</small>
+<strong>{{ order.customer_name|default:"—" }}</strong>
+</div>
+<div class="meta-cell">
+<small>Phone</small>
+<strong>{{ order.customer_phone|default:"—" }}</strong>
+</div>
+<div class="meta-cell">
+<small>Collection Date</small>
+<strong>{{ order.collection_date|date:"d/m/Y"|default:"—" }}</strong>
+</div>
+</section>
+
+<table class="items-table">
+<thead>
+<tr>
+<th>Item</th>
+<th class="col-service">Service</th>
+<th class="col-qty">Qty</th>
+<th class="col-money">Unit</th>
+<th class="col-money">Total</th>
+</tr>
+</thead>
+<tbody id="receiptRows"></tbody>
+</table>
+
+<div class="totals-wrap">
+<table class="totals-table">
+<tr>
+<td class="totals-label">Garment Subtotal</td>
+<td class="totals-val" id="rSubtotal">₦{{ order.subtotal|floatformat:2 }}</td>
+</tr>
+
+<tr>
+<td class="totals-label">Discount</td>
+<td class="totals-val">-₦{{ order.discount|default:0|floatformat:2 }}</td>
+</tr>
+
+<tbody id="logisticsRows"></tbody>
+
+<tr class="total-row">
+<td class="totals-label">TOTAL</td>
+<td class="totals-val" id="rTotal">₦{{ order.total_amount|default:order.subtotal|floatformat:2 }}</td>
+</tr>
+
+<tr>
+<td class="totals-label">Amount Paid</td>
+<td class="totals-val">₦{{ order.amount_paid|default:0|floatformat:2 }}</td>
+</tr>
+
+<tr class="balance-row">
+<td class="totals-label">BALANCE</td>
+<td class="totals-val" id="rBalance">₦{{ order.balance|default:order.total_amount|default:order.subtotal|floatformat:2 }}</td>
+</tr>
+</table>
+</div>
+
+<section class="payment-box">
+<div class="payment-title">PAYMENT DETAILS</div>
+<div class="payment-line">Bank: Moniepoint</div>
+<div class="payment-line">Account number: 5357504033</div>
+</section>
+
+</article>
+
+<div class="actions">
+<button class="btn primary" onclick="window.print()">Print</button>
+<button class="btn" id="saveImageBtn">Save Image</button>
+<button class="btn" id="copyBtn">Copy Text</button>
+</div>
+
+<div class="secondary-actions">
+<a class="btn" href="{% url 'orders:order_create' %}">+ New Order</a>
+<a class="btn" href="{% url 'orders:home' %}">Dashboard</a>
+</div>
+
+<p id="message" class="message">Your Soft Laundry receipt.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+const rawItems = "{{ order.items_brought|escapejs }}";
+
+const subtotal = Number("{{ order.subtotal|default:0 }}") || 0;
+const discount = Number("{{ order.discount|default:0 }}") || 0;
+const paid = Number("{{ order.amount_paid|default:0 }}") || 0;
+const savedTotal = Number("{{ order.total_amount|default:0 }}") || 0;
+
+const expressFee = Number("{{ order.express_fee|default:0 }}") || 0;
+const isUrgent = "{{ order.is_urgent|yesno:'true,false' }}" === "true";
+const actualExpressFee = isUrgent ? expressFee : 0;
+
+const fulfillmentFee = Number("{{ order.fulfillment_fee|default:0 }}") || 0;
+const fulfillmentType = "{{ order.fulfillment_type|default:'SHOP'|escapejs }}";
+
+const pickupStored = Number("{{ order.pickup_fee|default:0 }}") || 0;
+const deliveryStored = Number("{{ order.delivery_fee|default:0 }}") || 0;
+
+const rowsBody = document.getElementById("receiptRows");
+const logisticsRows = document.getElementById("logisticsRows");
+
+function money(value){
+    return "₦" + (Number(value)||0).toLocaleString("en-NG",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+function splitItems(text){
+    return (text||"").split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+}
+
+function shortenService(value){
+    const service = (value||"").trim().toUpperCase();
+
+    const labels = {
+        "WASHING": "Washing",
+        "IRONING": "Ironing",
+        "WASH_IRON": "Wash + Iron",
+        "WASHING + IRONING": "Wash + Iron",
+        "WASH + IRON": "Wash + Iron",
+        "STARCHING": "Starching",
+        "STARCHING_IRON": "Starch + Iron",
+        "STARCHING + IRONING": "Starch + Iron",
+        "STARCHING_WASH": "Starch + Wash",
+        "STARCHING + WASHING": "Starch + Wash"
+    };
+
+    return labels[service] || value || "—";
+}
+
+function parseItem(line){
+    const match=line.match(/^(\d+)\s*[x×]\s*(.+?)(?:\s*\(([^)]+)\))?$/i);
+
+    if(!match){
+        return {qty:1,item:line,service:"—"};
+    }
+
+    return {
+        qty:Math.max(1,parseInt(match[1],10)||1),
+        item:match[2].trim(),
+        service:shortenService(match[3]||"")
+    };
+}
+
+function addFeeRow(label,amount){
+    if(amount<=0) return;
+
+    const tr=document.createElement("tr");
+    tr.className="logistics-row";
+
+    const a=document.createElement("td");
+    a.className="totals-label";
+    a.textContent=label;
+
+    const b=document.createElement("td");
+    b.className="totals-val";
+    b.textContent=money(amount);
+
+    tr.append(a,b);
+    logisticsRows.appendChild(tr);
+}
+
+/* Separate pickup and delivery information from garment lines. */
+let pickupFee=pickupStored;
+let deliveryFee=deliveryStored;
+
+const oldLogistics=[];
+const itemLines=[];
+
+splitItems(rawItems).forEach(line=>{
+    if(/pickup|delivery/i.test(line)&&!/^\d+\s*[x×]/i.test(line)){
+        oldLogistics.push(line);
+    }else{
+        itemLines.push(line);
+    }
+});
+
+/* Support older orders containing logistics charges in items_brought. */
+if(pickupFee===0&&deliveryFee===0&&fulfillmentFee===0){
+    oldLogistics.forEach(line=>{
+        const p=line.match(/pickup[^0-9₦]*₦?\s*([0-9,.]+)/i);
+        const d=line.match(/delivery[^0-9₦]*₦?\s*([0-9,.]+)/i);
+
+        if(p) pickupFee+=Number(p[1].replace(/,/g,""))||0;
+        if(d) deliveryFee+=Number(d[1].replace(/,/g,""))||0;
+    });
+}
+
+/* Use the saved fulfillment fee for the selected fulfillment mode. */
+let combinedFulfillmentFee = 0;
+
+if(fulfillmentFee > 0 && pickupFee === 0 && deliveryFee === 0){
+
+    if(fulfillmentType === "PICKUP"){
+        pickupFee = fulfillmentFee;
+
+    }else if(fulfillmentType === "DELIVERY"){
+        deliveryFee = fulfillmentFee;
+
+    }else if(
+        fulfillmentType === "PICKUP_DELIVERY" ||
+        fulfillmentType === "PICKUP_AND_DELIVERY"
+    ){
+        combinedFulfillmentFee = fulfillmentFee;
+    }
+}
+
+const parsed=itemLines.map(parseItem);
+const totalQty=parsed.reduce((sum,x)=>sum+x.qty,0)||1;
+
+/* Existing data does not store individual line prices. */
+const unitPrice=subtotal/totalQty;
+
+parsed.forEach(item=>{
+    const tr=document.createElement("tr");
+
+    [
+        item.item,
+        item.service,
+        item.qty,
+        money(unitPrice),
+        money(unitPrice*item.qty)
+    ].forEach((value,i)=>{
+        const td=document.createElement("td");
+
+        if(i===1) td.className="col-service";
+        if(i===2) td.className="col-qty";
+        if(i>=3) td.className="col-money";
+
+        const strong=document.createElement("strong");
+        strong.textContent=value;
+        td.appendChild(strong);
+        tr.appendChild(td);
+    });
+
+    rowsBody.appendChild(tr);
+});
+
+if(!parsed.length){
+    rowsBody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:18px">No items listed.</td></tr>';
+}
+
+/* Display additional charges separately from garment prices. */
+addFeeRow("Pickup Fee",pickupFee);
+addFeeRow("Delivery Fee",deliveryFee);
+addFeeRow("Pickup & Delivery Fee",combinedFulfillmentFee);
+addFeeRow("Express Fee",actualExpressFee);
+
+/* Calculate total. */
+const totalFees=pickupFee+deliveryFee+combinedFulfillmentFee+actualExpressFee;
+const calculatedTotal=Math.max(0,subtotal-discount+totalFees);
+const finalTotal=savedTotal>0?savedTotal:calculatedTotal;
+const balance=Math.max(0,finalTotal-paid);
+
+document.getElementById("rSubtotal").textContent=money(subtotal);
+document.getElementById("rTotal").textContent=money(finalTotal);
+document.getElementById("rBalance").textContent=money(balance);
+
+/* Copy receipt text. */
+const msg=document.getElementById("message");
+
+document.getElementById("copyBtn").addEventListener("click",async()=>{
+    const text=[
+        "SOFT LAUNDRY — RECEIPT",
+        "Customer: {{ order.customer_name|escapejs }}",
+        "Phone: {{ order.customer_phone|escapejs }}",
+        "Items: "+itemLines.join(", "),
+        "Garment Subtotal: "+money(subtotal),
+        "Pickup Fee: "+money(pickupFee),
+        "Delivery Fee: "+money(deliveryFee),
+        "Express Fee: "+money(actualExpressFee),
+        "Discount: -"+money(discount),
+        "Total: "+money(finalTotal),
+        "Amount Paid: "+money(paid),
+        "Balance: "+money(balance),
+        "Bank: Moniepoint",
+        "Account number: 5357504033"
+    ].join("\n");
+
+    try{
+        await navigator.clipboard.writeText(text);
+        msg.textContent="Receipt copied successfully.";
+    }catch(error){
+        msg.textContent="Could not copy automatically.";
+    }
+});
+
+/* Save receipt as image. */
+document.getElementById("saveImageBtn").addEventListener("click",async()=>{
+    if(typeof html2canvas!=="function"){
+        msg.textContent="Image exporter requires internet access.";
+        return;
+    }
+
+    msg.textContent="Generating receipt image...";
+
+    try{
+        const canvas=await html2canvas(
+            document.getElementById("receipt"),
+            {
+                backgroundColor:"#fff",
+                scale:2,
+                useCORS:true
+            }
+        );
+
+        const link=document.createElement("a");
+        link.download="Soft_Laundry_Receipt.png";
+        link.href=canvas.toDataURL("image/png");
+        link.click();
+
+        msg.textContent="Receipt image downloaded.";
+    }catch(error){
+        msg.textContent="Could not generate receipt image.";
+        console.error(error);
+    }
+});
+</script>
+</body>
+</html>

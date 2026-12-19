@@ -1,0 +1,858 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Price List - Soft Laundry</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #18243b;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 245px;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 20px 14px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px 20px;
+    border-bottom: 1px solid #1e293b;
+    margin-bottom: 18px;
+}
+
+.brand img {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+    border-radius: 9px;
+    background: white;
+    padding: 3px;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 750;
+    color: white;
+}
+
+.brand small {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.nav-item:hover {
+    background: #1e293b;
+    color: white;
+}
+
+.nav-item.active {
+    background: #2563eb;
+    color: white;
+    font-weight: 650;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 15px 8px 4px;
+    border-top: 1px solid #1e293b;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* MAIN */
+.main-area {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar strong {
+    font-size: 14px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.menu-toggle {
+    display: none;
+    background: #0f172a;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 11px;
+    cursor: pointer;
+}
+
+.badge {
+    padding: 5px 11px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.badge.online {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge.offline {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.logout-btn {
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #0f172a;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.content {
+    padding: 28px;
+    width: 100%;
+    max-width: 1450px;
+}
+
+/* PAGE HEADING */
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    margin: 0 0 7px;
+    font-size: 25px;
+    color: #18243b;
+}
+
+.welcome p {
+    margin: 0;
+    color: #73809a;
+    font-size: 14px;
+}
+
+/* SECTIONS */
+.dashboard-section {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
+    padding: 23px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 7px rgba(15,23,42,.035);
+}
+
+.dashboard-section h2 {
+    font-size: 17px;
+    margin: 0 0 7px;
+}
+
+.section-description {
+    color: #73809a;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* BUTTONS */
+button,.btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 17px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.primary {
+    background: #1747c8;
+    color: white;
+}
+
+.primary:hover {
+    background: #1039a7;
+}
+
+.secondary {
+    background: #eef3ff;
+    color: #1747c8;
+}
+
+.secondary:hover {
+    background: #dbeafe;
+}
+
+.danger {
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.success {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* FORMS */
+.info {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dce3ee;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #1747c8;
+}
+
+.form-row {
+    display: flex;
+    gap: 10px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.form-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.locked {
+    text-align: center;
+    padding: 20px 10px;
+}
+
+.locked p {
+    color: #73809a;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.messages {
+    margin-bottom: 18px;
+}
+
+.message {
+    padding: 12px 15px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* PRICE TABLE */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+
+th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-align: left;
+    padding: 14px 10px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+td input {
+    min-width: 100px;
+    padding: 9px;
+}
+
+.garment-name {
+    font-weight: bold;
+    min-width: 150px;
+}
+
+.price-value {
+    font-weight: bold;
+    color: #1747c8;
+}
+
+.search {
+    max-width: 350px;
+    margin-bottom: 15px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* MOBILE */
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.5);
+    z-index: 20;
+}
+
+@media(max-width:1000px) {
+    .content {
+        padding: 20px;
+    }
+}
+
+@media(max-width:768px) {
+    .menu-toggle {
+        display: inline-block;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -260px;
+        z-index: 30;
+        transition: left .2s ease;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+
+    .overlay.show {
+        display: block;
+    }
+}
+
+@media(max-width:550px) {
+    .content {
+        padding: 15px;
+    }
+
+    .dashboard-section {
+        padding: 16px;
+    }
+
+    .topbar {
+        padding: 12px;
+    }
+
+    .topbar-right {
+        gap: 8px;
+    }
+
+    .welcome h1 {
+        font-size: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="drawer-overlay" class="overlay" onclick="toggleMenu(false)"></div>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+
+        <div class="brand">
+            <img src="{% static 'SFT.png' %}" alt="Soft Laundry Logo">
+            <div class="brand-name">
+                Soft Laundry
+                <small>Management Workspace</small>
+            </div>
+        </div>
+
+        <nav class="nav-list">
+
+            <a href="{% url 'orders:home' %}" class="nav-item">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'orders:order_create' %}" class="nav-item">
+                <span>＋</span> New Order
+            </a>
+
+            <a href="{% url 'orders:records' %}" class="nav-item">
+                <span>▤</span> Orders
+            </a>
+
+            <a href="{% url 'orders:price_list' %}" class="nav-item active">
+                <span>₦</span> Price List
+            </a>
+
+            <a href="{% url 'orders:expenses' %}" class="nav-item">
+                <span>₦</span> Expenses
+            </a>
+
+            <a href="{% url 'orders:settings' %}" class="nav-item">
+                <span>⚙</span> Settings
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            Role: <strong>{{ staff_role|default:"Staff" }}</strong>
+        </div>
+
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+        <header class="topbar">
+
+            <div style="display:flex;align-items:center;gap:13px;">
+                <button type="button" class="menu-toggle" onclick="toggleMenu()">
+                    ☰
+                </button>
+                <strong>Garment Price List</strong>
+            </div>
+
+            <div class="topbar-right">
+
+                <span>Staff: <strong>{{ staff_name|default:"Soft Laundry Staff" }}</strong></span>
+
+                <span id="net-status" class="badge online">Online</span>
+
+                <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        Log Out
+                    </button>
+                </form>
+
+            </div>
+
+        </header>
+
+        <main class="content">
+
+            <!-- PAGE HEADING -->
+            <section class="welcome">
+                <h1>Garment Price List</h1>
+                <p>Soft Laundry official garment pricing catalogue.</p>
+            </section>
+
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- PRICE LIST ACCESS -->
+            <section class="dashboard-section">
+
+                <div class="info">
+                    All employees can view the price list.
+                    Only staff with the separate price-list password can
+                    add garments or edit prices. Price changes affect future
+                    orders only. Existing orders retain their saved prices.
+                </div>
+
+                {% if not unlocked %}
+
+                <div class="locked">
+                    <h2>Price List Editing Is Locked</h2>
+
+                    <p>
+                        Enter the price-list password to unlock editing.
+                        You can still view all garment prices.
+                    </p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="unlock">
+
+                        <div style="max-width:350px;margin:0 auto 12px;">
+                            <input
+                                type="password"
+                                name="password"
+                                placeholder="Enter price-list password"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="primary">
+                            Unlock Editing
+                        </button>
+                    </form>
+                </div>
+
+                {% else %}
+
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+
+                    <div>
+                        <h2>Editing Unlocked</h2>
+                        <p class="section-description">
+                            Add garments and update prices.
+                        </p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="lock">
+                        <button type="submit" class="danger">Lock Editing</button>
+                    </form>
+
+                </div>
+
+                {% endif %}
+
+            </section>
+
+            {% if unlocked %}
+            <section class="dashboard-section">
+
+                <h2>Add New Garment</h2>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Garment Name</label>
+                            <input
+                                type="text"
+                                name="name"
+                                placeholder="e.g. Curtains"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="primary">
+                            + Add Garment
+                        </button>
+                    </div>
+                </form>
+
+            </section>
+            {% endif %}
+
+            <!-- OFFICIAL PRICE TABLE -->
+            <section class="dashboard-section">
+
+                <h2>Official Garment Prices</h2>
+
+                <p class="section-description" style="margin-bottom:18px;">
+                    Prices are displayed in Nigerian Naira (₦).
+                    A dash means the service is not available for that garment.
+                </p>
+
+                <input
+                    type="text"
+                    id="searchGarment"
+                    class="search"
+                    placeholder="Search garment..."
+                    oninput="filterGarments()"
+                >
+
+                <div class="table-wrap">
+
+                    <table id="priceTable">
+
+                        <thead>
+                            <tr>
+                                <th>Garment</th>
+                                <th>Washing (₦)</th>
+                                <th>Ironing (₦)</th>
+                                <th>Wash + Iron (₦)</th>
+                                <th>Starching (₦)</th>
+                                <th>Starch + Iron (₦)</th>
+                                <th>Starch + Wash (₦)</th>
+                                {% if unlocked %}
+                                <th>Action</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for garment in garments %}
+
+                        <tr class="garment-row">
+
+                            {% if unlocked %}
+
+                            <td class="garment-name">
+                                {{ garment.name }}
+                            </td>
+
+                            <td>
+                                <form method="POST" id="price-form-{{ garment.item_id }}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="update">
+                                    <input type="hidden" name="item_id" value="{{ garment.item_id }}">
+                                </form>
+
+                                <input form="price-form-{{ garment.item_id }}"
+                                    type="number" min="0" step="0.01"
+                                    name="washing_price"
+                                    value="{{ garment.washing_price|default_if_none:'' }}"
+                                    placeholder="—">
+                            </td>
+
+                            <td>
+                                <input form="price-form-{{ garment.item_id }}"
+                                    type="number" min="0" step="0.01"
+                                    name="ironing_price"
+                                    value="{{ garment.ironing_price|default_if_none:'' }}"
+                                    placeholder="—">
+                            </td>
+
+                            <td>
+                                <input form="price-form-{{ garment.item_id }}"
+                                    type="number" min="0" step="0.01"
+                                    name="wash_iron_price"
+                                    value="{{ garment.wash_iron_price|default_if_none:'' }}"
+                                    placeholder="—">
+                            </td>
+
+                            <td>
+                                <input form="price-form-{{ garment.item_id }}"
+                                    type="number" min="0" step="0.01"
+                                    name="starching_price"
+                                    value="{{ garment.starching_price|default_if_none:'' }}"
+                                    placeholder="—">
+                            </td>
+
+                            <td>
+                                <input form="price-form-{{ garment.item_id }}"
+                                    type="number" min="0" step="0.01"
+                                    name="starching_iron_price"
+                                    value="{{ garment.starching_iron_price|default_if_none:'' }}"
+                                    placeholder="—">
+                            </td>
+
+                            <td>
+                                <input form="price-form-{{ garment.item_id }}"
+                                    type="number" min="0" step="0.01"
+                                    name="starching_wash_price"
+                                    value="{{ garment.starching_wash_price|default_if_none:'' }}"
+                                    placeholder="—">
+                            </td>
+
+                            <td>
+                                <button form="price-form-{{ garment.item_id }}"
+                                    type="submit" class="success">
+                                    Save
+                                </button>
+                            </td>
+
+                            {% else %}
+
+                            <td class="garment-name">{{ garment.name }}</td>
+
+                            <td>
+                                {% if garment.washing_price != None %}
+                                <span class="price-value">₦{{ garment.washing_price|floatformat:2 }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+
+                            <td>
+                                {% if garment.ironing_price != None %}
+                                <span class="price-value">₦{{ garment.ironing_price|floatformat:2 }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+
+                            <td>
+                                {% if garment.wash_iron_price != None %}
+                                <span class="price-value">₦{{ garment.wash_iron_price|floatformat:2 }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+
+                            <td>
+                                {% if garment.starching_price != None %}
+                                <span class="price-value">₦{{ garment.starching_price|floatformat:2 }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+
+                            <td>
+                                {% if garment.starching_iron_price != None %}
+                                <span class="price-value">₦{{ garment.starching_iron_price|floatformat:2 }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+
+                            <td>
+                                {% if garment.starching_wash_price != None %}
+                                <span class="price-value">₦{{ garment.starching_wash_price|floatformat:2 }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+
+                            {% endif %}
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="{% if unlocked %}8{% else %}7{% endif %}"
+                                style="text-align:center;padding:25px;color:#73809a;">
+                                No garments found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+function toggleMenu(forceState) {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("drawer-overlay");
+
+    const shouldOpen =
+        typeof forceState === "boolean"
+        ? forceState
+        : !sidebar.classList.contains("open");
+
+    sidebar.classList.toggle("open", shouldOpen);
+    overlay.classList.toggle("show", shouldOpen);
+}
+
+function filterGarments() {
+    const search = document.getElementById("searchGarment")
+        .value.toLowerCase();
+
+    document.querySelectorAll(".garment-row").forEach(row => {
+        const name = row.querySelector(".garment-name")
+            .textContent.toLowerCase();
+
+        row.style.display = name.includes(search) ? "" : "none";
+    });
+}
+
+const netBadge = document.getElementById("net-status");
+
+function updateNetStatus() {
+    if (navigator.onLine) {
+        netBadge.textContent = "Online";
+        netBadge.className = "badge online";
+    } else {
+        netBadge.textContent = "Offline";
+        netBadge.className = "badge offline";
+    }
+}
+
+window.addEventListener("online", updateNetStatus);
+window.addEventListener("offline", updateNetStatus);
+
+updateNetStatus();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soft Laundry | Branch Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    background: #eaf0fa;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("{% static 'SFT.png' %}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.5;
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(241, 245, 249, 0.72);
+    z-index: -1;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 38px 32px;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(15, 35, 75, 0.16);
+    border: 1px solid rgba(255,255,255,0.8);
+    text-align: center;
+}
+
+.logo {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    margin-bottom: 18px;
+}
+
+h1 {
+    color: #1747c8;
+    font-size: 27px;
+    margin-bottom: 8px;
+    font-weight: 800;
+}
+
+.subtitle {
+    color: #73809a;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.divider {
+    height: 3px;
+    width: 55px;
+    background: #1747c8;
+    margin: 0 auto 25px;
+    border-radius: 5px;
+}
+
+label {
+    display: block;
+    text-align: left;
+    color: #18243b;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.field-wrapper {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.field-wrapper input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #d5deed;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    background: #f8faff;
+}
+
+.field-wrapper input:focus,
+.password-wrapper input:focus {
+    border-color: #1747c8;
+    box-shadow: 0 0 0 3px rgba(23,71,200,0.10);
+}
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding: 15px 55px 15px 15px;
+    border: 1px solid #d5deed;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    background: #f8faff;
+    margin: 0;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #1747c8;
+    cursor: pointer;
+    width: auto;
+    padding: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.toggle-password:hover {
+    transform: translateY(-50%);
+    box-shadow: none;
+    text-decoration: underline;
+}
+
+.sign-in-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1747c8, #0b65d8);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.sign-in-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(23,71,200,0.25);
+}
+
+.error-msg {
+    background: #fff0f0;
+    color: #b42318;
+    border: 1px solid #fecaca;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.footer {
+    margin-top: 25px;
+    font-size: 12px;
+    color: #73809a;
+}
+
+@media(max-width: 480px) {
+    .login-container {
+        padding: 30px 23px;
+    }
+
+    .logo {
+        width: 90px;
+        height: 90px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <img
+        src="{% static 'SFT.png' %}"
+        alt="Soft Laundry Logo"
+        class="logo"
+    >
+
+    <h1>SOFT LAUNDRY</h1>
+
+    <p class="subtitle">
+        Welcome to the Company Staff Portal
+    </p>
+
+    <div class="divider"></div>
+
+    {% if error %}
+        <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="hidden" name="next" value="{{ next|default:'' }}">
+
+        <div class="field-wrapper">
+            <label for="branch_code">Branch Code</label>
+            <input
+                type="text"
+                name="branch_code"
+                id="branch_code"
+                placeholder="Enter your branch code"
+                autocomplete="username"
+                required
+                autofocus
+            >
+        </div>
+
+        <label for="password">Branch Access Password</label>
+
+        <div class="password-wrapper">
+            <input
+                type="password"
+                name="password"
+                id="password"
+                placeholder="Enter branch password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="button"
+                class="toggle-password"
+                id="togglePassword"
+                aria-label="Show password"
+                aria-pressed="false"
+                onclick="togglePasswordVisibility()"
+            >
+                SHOW
+            </button>
+        </div>
+
+        <button type="submit" class="sign-in-button">
+            SIGN IN
+        </button>
+    </form>
+
+    <div class="footer">
+        © Soft Laundry. All Rights Reserved.
+    </div>
+
+</div>
+
+<script>
+function togglePasswordVisibility() {
+    const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("togglePassword");
+
+    const isHidden = passwordInput.type === "password";
+
+    passwordInput.type = isHidden ? "text" : "password";
+    toggleButton.textContent = isHidden ? "HIDE" : "SHOW";
+    toggleButton.setAttribute(
+        "aria-label",
+        isHidden ? "Hide password" : "Show password"
+    );
+    toggleButton.setAttribute("aria-pressed", String(isHidden));
+}
+</script>
+
+</body>
+</html>

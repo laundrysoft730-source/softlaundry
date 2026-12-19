@@ -1,0 +1,629 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Laundry — Expenses</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #18243b;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+    width: 245px;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 20px 14px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px 20px;
+    border-bottom: 1px solid #1e293b;
+    margin-bottom: 18px;
+}
+
+.brand img {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+    border-radius: 9px;
+    background: white;
+    padding: 3px;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.brand small {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nav-item {
+    display: flex;
+    gap: 11px;
+    padding: 12px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nav-item:hover { background: #1e293b; color: white; }
+
+.nav-item.active {
+    background: #2563eb;
+    color: white;
+    font-weight: 650;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 15px 8px 4px;
+    border-top: 1px solid #1e293b;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* MAIN */
+.main-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.menu-toggle {
+    display: none;
+    background: #0f172a;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 11px;
+}
+
+.logout-btn {
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.badge {
+    padding: 5px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.online { background: #dcfce7; color: #166534; }
+.offline { background: #fee2e2; color: #991b1b; }
+
+.content {
+    padding: 28px;
+    max-width: 1350px;
+}
+
+/* PAGE HEADER */
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.page-heading h1 {
+    margin: 0 0 6px;
+    font-size: 25px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: #73809a;
+    font-size: 13px;
+}
+
+/* SUMMARY */
+.summary-card {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 7px rgba(15,23,42,.035);
+}
+
+.summary-card p {
+    color: #73809a;
+    font-size: 13px;
+    margin: 0 0 7px;
+}
+
+.summary-card h2 {
+    margin: 0;
+    font-size: 27px;
+}
+
+/* SECTIONS */
+.panel {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    padding: 23px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 7px rgba(15,23,42,.035);
+}
+
+.panel h2 {
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+
+/* FORM */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.field input,
+.field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.field input:focus,
+.field textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.full-width { grid-column: 1 / -1; }
+
+.submit-btn {
+    background: #1747c8;
+    color: white;
+    border: 0;
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.submit-btn:hover { background: #1039a7; }
+
+/* TABLE */
+.table-wrapper { overflow-x: auto; }
+
+.expense-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.expense-table th {
+    background: #f8fafc;
+    color: #64748b;
+    text-align: left;
+    padding: 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.expense-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+.amount {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.edit-link {
+    color: #1747c8;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.delete-btn {
+    border: 0;
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 6px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px !important;
+    color: #64748b;
+}
+
+/* MESSAGES */
+.messages { margin-bottom: 15px; }
+
+.message {
+    padding: 11px 14px;
+    border-radius: 7px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+/* MOBILE */
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.5);
+    z-index: 20;
+}
+
+@media(max-width: 768px) {
+    .menu-toggle { display: inline-block; }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -260px;
+        z-index: 30;
+        transition: left .2s ease;
+    }
+
+    .sidebar.open { left: 0; }
+    .overlay.show { display: block; }
+}
+
+@media(max-width: 550px) {
+    .content { padding: 15px; }
+    .panel { padding: 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .full-width { grid-column: auto; }
+    .topbar { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="drawer-overlay" class="overlay" onclick="toggleMenu(false)"></div>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+
+        <div class="brand">
+            <img src="{% static 'soft_laundry_logo.jpg' %}" alt="Soft Laundry Logo">
+            <div class="brand-name">
+                Soft Laundry
+                <small>Management Workspace</small>
+            </div>
+        </div>
+
+        <nav class="nav-list">
+
+            <a href="{% url 'orders:home' %}" class="nav-item">
+                ▦ Dashboard
+            </a>
+
+            <a href="{% url 'orders:order_create' %}" class="nav-item">
+                ＋ New Order
+            </a>
+
+            <a href="{% url 'orders:records' %}" class="nav-item">
+                ▤ Orders
+            </a>
+
+            <a href="{% url 'orders:price_list' %}" class="nav-item">
+                ₦ Price List
+            </a>
+
+            <a href="{% url 'orders:expenses' %}" class="nav-item active">
+                ▣ Expenses
+            </a>
+
+            <a href="{% url 'orders:settings' %}" class="nav-item">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            Role: <strong>{{ staff_role|default:"Staff" }}</strong>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-area">
+
+        <header class="topbar">
+
+            <div style="display:flex;align-items:center;gap:13px;">
+                <button class="menu-toggle" type="button" onclick="toggleMenu()">
+                    ☰
+                </button>
+                <strong>Expenses</strong>
+            </div>
+
+            <div class="topbar-right">
+
+                <span>Staff: <strong>{{ staff_name|default:"Soft Laundry Staff" }}</strong></span>
+
+                <span id="net-status" class="badge online">Online</span>
+
+                <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Log Out</button>
+                </form>
+
+            </div>
+
+        </header>
+
+        <main class="content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Expenses</h1>
+                    <p>Record and manage Soft Laundry business expenses.</p>
+                </div>
+            </div>
+
+            <!-- MESSAGES -->
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- TOTAL -->
+            <div class="summary-card">
+                <p>Total Recorded Expenses</p>
+                <h2>₦{{ total_expenses|default:"0.00" }}</h2>
+            </div>
+
+            <!-- ADD EXPENSE -->
+            <section class="panel">
+
+                <h2>Add New Expense</h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="name">Name *</label>
+                            <input type="text" id="name" name="name"
+                                   placeholder="e.g. Detergent purchase" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="amount">Amount (₦) *</label>
+                            <input type="number" id="amount" name="amount"
+                                   min="0.01" step="0.01"
+                                   placeholder="Enter amount" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="date">Date *</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="who_collected">Who Collected? *</label>
+                            <input type="text" id="who_collected" name="who_collected"
+                                   placeholder="Enter collector's name" required>
+                        </div>
+
+                        <div class="field full-width">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description"
+                                      rows="3"
+                                      placeholder="Additional details about this expense"></textarea>
+                        </div>
+
+                        <div class="full-width">
+                            <button type="submit" class="submit-btn">
+                                + Save Expense
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </section>
+
+            <!-- EXPENSE TABLE -->
+            <section class="panel">
+
+                <h2>Expense Records</h2>
+
+                <div class="table-wrapper">
+
+                    <table class="expense-table">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Amount (₦)</th>
+                                <th>Date</th>
+                                <th>Who Collected</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for expense in expenses %}
+
+                            <tr>
+                                <td>{{ expense.name }}</td>
+                                <td>{{ expense.description|default:"—" }}</td>
+                                <td class="amount">₦{{ expense.amount|floatformat:2 }}</td>
+                                <td>{{ expense.date|date:"d M Y" }}</td>
+                                <td>{{ expense.who_collected }}</td>
+
+                                <td>
+                                    <div class="actions">
+
+                                        <a class="edit-link"
+                                           href="{% url 'orders:expense_edit' expense.id %}">
+                                            Edit
+                                        </a>
+
+                                        <form method="post"
+                                              action="{% url 'orders:expense_delete' expense.id %}"
+                                              onsubmit="return confirm('Delete this expense?');"
+                                              style="margin:0;">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="delete-btn">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    No expenses have been recorded yet.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+function toggleMenu(forceState) {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("drawer-overlay");
+
+    const shouldOpen =
+        typeof forceState === "boolean"
+        ? forceState
+        : !sidebar.classList.contains("open");
+
+    sidebar.classList.toggle("open", shouldOpen);
+    overlay.classList.toggle("show", shouldOpen);
+}
+
+const netBadge = document.getElementById("net-status");
+
+function updateNetStatus() {
+    if (navigator.onLine) {
+        netBadge.textContent = "Online";
+        netBadge.className = "badge online";
+    } else {
+        netBadge.textContent = "Offline";
+        netBadge.className = "badge offline";
+    }
+}
+
+window.addEventListener("online", updateNetStatus);
+window.addEventListener("offline", updateNetStatus);
+updateNetStatus();
+</script>
+
+</body>
+</html>

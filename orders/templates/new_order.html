@@ -1,0 +1,650 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Order — Soft Laundry</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column;flex-shrink:0;padding:18px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:white;padding:4px 10px 16px;border-bottom:1px solid #1e293b;margin-bottom:14px}
+.brand img{width:30px;height:30px;border-radius:6px;object-fit:cover}
+.nav-list{display:flex;flex-direction:column;gap:6px}
+.nav-item{display:block;padding:10px 12px;border-radius:8px;color:#cbd5e1;text-decoration:none;font-size:14px;font-weight:500}
+.nav-item:hover{background:#1e293b;color:white}
+.nav-item.active{background:#2563eb;color:white;font-weight:600}
+.sidebar-footer{margin-top:auto;padding-top:14px;border-top:1px solid #1e293b;font-size:12px;color:#94a3b8}
+.main-area{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:white;border-bottom:1px solid #e2e8f0;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.menu-toggle{display:none;background:#0f172a;color:white;border:0;border-radius:6px;padding:7px 10px;font-weight:600;cursor:pointer}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
+.badge{padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.badge.online{background:#dcfce7;color:#166534}
+.badge.offline{background:#fee2e2;color:#991b1b}
+.logout-btn{padding:6px 12px;border-radius:6px;border:1px solid #cbd5e1;background:white;color:#0f172a;font-weight:600;cursor:pointer}
+.content{padding:22px;max-width:1000px;width:100%}
+.card{background:white;border-radius:10px;padding:22px;box-shadow:0 1px 3px #0f172a10}
+h1{margin:0 0 16px;font-size:20px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#334155}
+input,select,textarea{width:100%;padding:9px 11px;margin-bottom:14px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.picker-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px}
+.picker-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.picker-top label{margin-bottom:0}
+.inline-link{font-size:12px;font-weight:600;color:#2563eb;text-decoration:none}
+.picker-controls{display:grid;grid-template-columns:1.4fr 1.2fr 70px 100px auto;gap:10px;align-items:end}
+.picker-controls input,.picker-controls select,.picker-controls button{margin-bottom:0}
+.helper-hint{font-size:12px;color:#64748b;margin-top:8px}
+.suggest-wrap{position:relative;margin-bottom:14px}
+.suggest-wrap input{margin-bottom:0}
+.suggest-list{display:none;position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #cbd5e1;border-radius:0 0 8px 8px;box-shadow:0 8px 20px #0f172a20;z-index:40;max-height:220px;overflow-y:auto}
+.suggest-list.show{display:block}
+.suggest-item{width:100%;text-align:left;background:white;border:0;border-bottom:1px solid #f1f5f9;padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.suggest-phone{color:#475569;font-size:12px}
+.check-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.check-row input{width:auto;margin:0}
+.item-table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:13px}
+.item-table th,.item-table td{padding:9px 8px;border-bottom:1px solid #e2e8f0;text-align:left}
+.item-table th{background:#f1f5f9}
+.item-table td:last-child,.item-table th:last-child{text-align:right}
+.remove-item{background:#fee2e2;color:#991b1b;border:0;border-radius:5px;padding:5px 8px;cursor:pointer}
+.totals-box{border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin:14px 0 16px}
+.charge-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}
+.charge-row.total{border-top:1px solid #cbd5e1;margin-top:6px;padding-top:12px;font-weight:800;font-size:16px}
+.btn{padding:10px 16px;border-radius:7px;border:1px solid #cbd5e1;background:white;color:#0f172a;font-weight:600;cursor:pointer}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:white}
+.err-box{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px}
+.overlay{display:none;position:fixed;inset:0;background:#0f172a73;z-index:20}
+
+@media(max-width:768px){
+.menu-toggle{display:inline-block}
+.picker-controls{grid-template-columns:1fr 1fr}
+.row-2{grid-template-columns:1fr}
+.sidebar{position:fixed;top:0;bottom:0;left:-250px;z-index:30;transition:left .2s ease}
+.sidebar.open{left:0}
+.overlay.show{display:block}
+.content{padding:12px}
+.card{padding:15px}
+}
+</style>
+</head>
+
+<body>
+<div id="drawer-overlay" class="overlay" onclick="toggleMenu(false)"></div>
+
+<div class="app-shell">
+<aside id="sidebar" class="sidebar">
+<div class="brand">
+<img src="{% static 'soft_laundry_logo.jpg' %}" alt="Soft Laundry" onerror="this.style.display='none'">
+<span>Soft Laundry</span>
+</div>
+
+<nav class="nav-list">
+
+            <a href="{% url 'orders:home' %}"
+               class="nav-item active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'orders:order_create' %}"
+               class="nav-item">
+                <span>＋</span> New Order
+            </a>
+
+            <a href="{% url 'orders:records' %}"
+               class="nav-item">
+                <span>▤</span> Orders
+            </a>
+
+            <a href="{% url 'orders:price_list' %}"
+               class="nav-item">
+                <span>₦</span> Price List
+            </a>
+  <a href="{% url 'orders:expenses' %}"
+               class="nav-item">
+                <span>₦</span> Expenses
+            </a>
+            <a href="{% url 'orders:settings' %}"
+               class="nav-item">
+                <span>⚙</span> Settings
+            </a>
+
+</nav>
+
+<div class="sidebar-footer">Staff: <strong>{{ staff_name }}</strong></div>
+</aside>
+
+<div class="main-area">
+<header class="topbar">
+<div class="topbar-left">
+<button type="button" class="menu-toggle" onclick="toggleMenu()">Menu</button>
+<strong>New Order</strong>
+</div>
+<div class="topbar-right">
+<span>Staff: <strong>{{ staff_name }}</strong></span>
+<span id="net-status" class="badge online">Online</span>
+<form method="post" action="{% url 'logout' %}" style="margin:0">
+{% csrf_token %}
+<button type="submit" class="logout-btn">Log Out</button>
+</form>
+</div>
+</header>
+
+<main class="content">
+<div class="card">
+<h1>Create New Laundry Order</h1>
+
+{% if errors %}
+<div class="err-box">
+<ul style="margin:0;padding-left:18px">
+{% for err in errors %}<li>{{ err }}</li>{% endfor %}
+</ul>
+</div>
+{% endif %}
+
+<form method="post" onsubmit="prepareOrderForSubmit()">
+{% csrf_token %}
+
+<input type="hidden" id="service_needed" name="service_needed" value="{{ form_data.service_needed|default:'WASH_IRON' }}">
+
+<div class="row-2">
+<div class="suggest-wrap">
+<label for="customer_name">Customer Name</label>
+<input type="text" id="customer_name" name="customer_name" value="{{ form_data.customer_name }}" autocomplete="off" required>
+<div id="customer_suggestions" class="suggest-list"></div>
+</div>
+<div>
+<label for="customer_phone">Phone Number</label>
+<input type="text" id="customer_phone" name="customer_phone" value="{{ form_data.customer_phone }}" required>
+</div>
+</div>
+
+<div class="picker-box">
+<label>Pickup &amp; Delivery</label>
+<div class="row-2">
+<div>
+<label for="fulfillment_type">Mode</label>
+<select id="fulfillment_type" name="fulfillment_type" onchange="recalc()">
+<option value="SHOP" {% if form_data.fulfillment_type == "SHOP" %}selected{% endif %}>Drop-off &amp; Pickup at Shop</option>
+<option value="PICKUP" {% if form_data.fulfillment_type == "PICKUP" %}selected{% endif %}>Pickup Only</option>
+<option value="DELIVERY" {% if form_data.fulfillment_type == "DELIVERY" %}selected{% endif %}>Delivery Only</option>
+<option value="PICKUP_DELIVERY" {% if form_data.fulfillment_type == "PICKUP_DELIVERY" %}selected{% endif %}>Pickup &amp; Delivery</option>
+</select>
+</div>
+<div>
+<label for="fulfillment_fee">Pickup / Delivery Fee (₦)</label>
+<input type="number" id="fulfillment_fee" name="fulfillment_fee" min="0" step="0.01" value="{{ form_data.fulfillment_fee|default:'0.00' }}" oninput="recalc()">
+</div>
+</div>
+<div class="helper-hint">Enter one separate fee for pickup, delivery, or both. It will not be added to garment item prices.</div>
+</div>
+
+<div class="picker-box">
+<div class="picker-top">
+<label>Quick Add Item &amp; Service</label>
+<a href="#" class="inline-link">+ Add new item to catalog</a>
+</div>
+
+<div class="picker-controls">
+<div>
+<label for="item_dropdown">Garment</label>
+<select id="item_dropdown" onchange="syncUnitPricePreview()">
+<option value="">-- Choose an item --</option>
+{% for item in garment_catalog %}
+<option value="{{ item.name }}">{{ item.name }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label for="item_service">Service</label>
+<select id="item_service" onchange="syncUnitPricePreview()">
+<option value="WASHING">Washing</option>
+<option value="IRONING">Ironing</option>
+<option value="WASH_IRON" selected>Washing + Ironing</option>
+<option value="STARCHING">Starching</option>
+<option value="STARCHING_IRON">Starching + Ironing</option>
+<option value="STARCHING_WASH">Starching + Washing</option>
+</select>
+</div>
+
+<div>
+<label for="item_qty">Qty</label>
+<input type="number" id="item_qty" min="1" value="1">
+</div>
+
+<div>
+<label for="item_unit_price">Price</label>
+<input type="number" id="item_unit_price" min="0" step="0.01" value="0.00">
+</div>
+
+<button type="button" class="btn" onclick="addSelectedItem()">Add</button>
+</div>
+<div class="helper-hint">Starching + Washing and Starching + Ironing automatically include the additional ₦200 starching charge.</div>
+</div>
+
+<label for="items_brought">What the Customer Brought</label>
+<textarea id="items_brought" name="items_brought" rows="4" required>{{ form_data.items_brought }}</textarea>
+
+<div style="overflow-x:auto">
+<table class="item-table">
+<thead>
+<tr>
+<th>Item / Service</th>
+<th>Qty</th>
+<th>Unit Price</th>
+<th>Line Total</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="item_list_body">
+<tr><td colspan="5" style="color:#64748b">Your added items will appear here.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="check-row">
+<input type="checkbox" id="is_urgent" name="is_urgent" {% if form_data.is_urgent %}checked{% endif %} onchange="recalc()">
+<label for="is_urgent" style="margin:0">Express Order</label>
+</div>
+
+<div class="row-2">
+<div>
+<label for="subtotal">Items Subtotal</label>
+<input type="number" id="subtotal" name="subtotal" min="0" step="0.01" value="{{ form_data.subtotal|default:'0.00' }}" oninput="recalc()">
+</div>
+<div>
+<label for="express_fee">Express Fee (Urgent)</label>
+<input type="number" id="express_fee" name="express_fee" min="0" step="0.01" value="{{ form_data.express_fee|default:'0.00' }}" oninput="recalc()">
+</div>
+</div>
+
+<div>
+<label for="discount">Discount</label>
+<input type="number" id="discount" name="discount" min="0" step="0.01" value="{{ form_data.discount|default:'0.00' }}" oninput="recalc()">
+</div>
+
+<div class="totals-box">
+<div class="charge-row">
+<span>Items Subtotal</span>
+<strong id="items_subtotal_display">₦0.00</strong>
+</div>
+<div class="charge-row">
+<span id="fulfillment_label">Pickup / Delivery Fee</span>
+<strong id="fulfillment_display">₦0.00</strong>
+</div>
+<div class="charge-row">
+<span>Express Fee</span>
+<strong id="express_display">₦0.00</strong>
+</div>
+<div class="charge-row">
+<span>Discount</span>
+<strong id="discount_display">−₦0.00</strong>
+</div>
+<div class="charge-row total">
+<span>Total Amount</span>
+<strong id="total_display">₦0.00</strong>
+</div>
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button type="submit" name="action" value="save" class="btn primary">Save Order</button>
+<button type="submit" name="action" value="save_and_print" class="btn">Save Order &amp; Print Receipt</button>
+</div>
+</form>
+</div>
+</main>
+</div>
+</div>
+
+<script>
+const GARMENT_CATALOG = {{ garment_catalog_json|safe }};
+let addedItems = [];
+
+const SERVICE_LABELS = {
+    WASHING: "Washing",
+    IRONING: "Ironing",
+    WASH_IRON: "Washing + Ironing",
+    STARCHING: "Starching",
+    STARCHING_IRON: "Starching + Ironing",
+    STARCHING_WASH: "Starching + Washing"
+};
+
+const SERVICE_CODES = {
+    "washing": "WASHING",
+    "ironing": "IRONING",
+    "washing + ironing": "WASH_IRON",
+    "starching": "STARCHING",
+    "starching + ironing": "STARCHING_IRON",
+    "starching + washing": "STARCHING_WASH"
+};
+
+function money(value){
+    return "₦" + (Number(value)||0).toLocaleString("en-NG",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+function getPriceForService(item,serviceCode){
+    if(!item) return 0;
+
+    const price=item[serviceCode];
+
+    if(price === null || price === undefined || price === ""){
+        return 0;
+    }
+
+    return Math.max(0,Number(price)||0);
+}
+
+function syncUnitPricePreview(){
+    const name=document.getElementById("item_dropdown").value;
+    const service=document.getElementById("item_service").value;
+    const item=GARMENT_CATALOG.find(g=>g.name===name);
+
+    const price=getPriceForService(item,service);
+
+    document.getElementById("item_unit_price").value=price.toFixed(2);
+}
+
+function addSelectedItem(){
+    const name=document.getElementById("item_dropdown").value;
+
+    if(!name){
+        alert("Please choose a garment.");
+        return;
+    }
+
+    const serviceSelect=document.getElementById("item_service");
+    const serviceCode=serviceSelect.value;
+    const serviceLabel=SERVICE_LABELS[serviceCode];
+    const qty=Math.max(1,parseInt(document.getElementById("item_qty").value,10)||1);
+
+    const garment=GARMENT_CATALOG.find(g=>g.name===name);
+    const catalogPrice=getPriceForService(garment,serviceCode);
+
+    if(catalogPrice<=0){
+        alert("No price has been set for this garment and service. Please update the garment price list first.");
+        return;
+    }
+
+    const price=catalogPrice;
+
+    addedItems.push({
+        name:name,
+        service:serviceLabel,
+        serviceCode:serviceCode,
+        qty:qty,
+        price:price,
+        total:qty*price
+    });
+
+    document.getElementById("service_needed").value=serviceCode;
+
+    updateItems();
+}
+
+function updateItems(){
+    const body=document.getElementById("item_list_body");
+    const textarea=document.getElementById("items_brought");
+    const subtotal=addedItems.reduce((sum,item)=>sum+item.total,0);
+
+    body.innerHTML="";
+
+    if(!addedItems.length){
+        body.innerHTML='<tr><td colspan="5" style="color:#64748b">Your added items will appear here.</td></tr>';
+    }else{
+        addedItems.forEach((item,index)=>{
+            const tr=document.createElement("tr");
+
+            [
+                item.name+" ("+item.service+")",
+                item.qty,
+                money(item.price),
+                money(item.total)
+            ].forEach(value=>{
+                const td=document.createElement("td");
+                td.textContent=value;
+                tr.appendChild(td);
+            });
+
+            const action=document.createElement("td");
+            const remove=document.createElement("button");
+
+            remove.type="button";
+            remove.className="remove-item";
+            remove.textContent="Remove";
+
+            remove.onclick=()=>{
+                addedItems.splice(index,1);
+                updateItems();
+            };
+
+            action.appendChild(remove);
+            tr.appendChild(action);
+            body.appendChild(tr);
+        });
+    }
+
+    textarea.value=addedItems.map(item=>
+        `${item.qty}x ${item.name} (${item.service})`
+    ).join("\n");
+
+    document.getElementById("subtotal").value=subtotal.toFixed(2);
+
+    recalc();
+}
+
+function recalc(){
+    const subtotal=Math.max(
+        0,
+        parseFloat(document.getElementById("subtotal").value)||0
+    );
+
+    const urgent=document.getElementById("is_urgent").checked;
+
+    const express=urgent
+        ?Math.max(0,parseFloat(document.getElementById("express_fee").value)||0)
+        :0;
+
+    const mode=document.getElementById("fulfillment_type").value;
+
+    const fee=mode==="SHOP"
+        ?0
+        :Math.max(0,parseFloat(document.getElementById("fulfillment_fee").value)||0);
+
+    const discount=Math.max(
+        0,
+        parseFloat(document.getElementById("discount").value)||0
+    );
+
+    const total=Math.max(0,subtotal+fee+express-discount);
+
+    const labels={
+        SHOP:"Pickup / Delivery Fee",
+        PICKUP:"Pickup Fee",
+        DELIVERY:"Delivery Fee",
+        PICKUP_DELIVERY:"Pickup & Delivery Fee"
+    };
+
+    document.getElementById("fulfillment_label").textContent=labels[mode]||"Pickup / Delivery Fee";
+    document.getElementById("items_subtotal_display").textContent=money(subtotal);
+    document.getElementById("fulfillment_display").textContent=money(fee);
+    document.getElementById("express_display").textContent=money(express);
+    document.getElementById("discount_display").textContent="−"+money(discount);
+    document.getElementById("total_display").textContent=money(total);
+}
+
+function prepareOrderForSubmit(){
+    recalc();
+}
+
+function toggleMenu(forceState){
+    const sidebar=document.getElementById("sidebar");
+    const overlay=document.getElementById("drawer-overlay");
+
+    const open=typeof forceState==="boolean"
+        ?forceState
+        :!sidebar.classList.contains("open");
+
+    sidebar.classList.toggle("open",open);
+    overlay.classList.toggle("show",open);
+}
+
+function selectTab(tab,element){
+    document.querySelectorAll(".nav-item").forEach(link=>{
+        link.classList.remove("active");
+    });
+
+    element.classList.add("active");
+
+    if(window.innerWidth<=768){
+        toggleMenu(false);
+    }
+}
+
+const nameInput=document.getElementById("customer_name");
+const phoneInput=document.getElementById("customer_phone");
+const suggestBox=document.getElementById("customer_suggestions");
+const suggestUrl="{% url 'orders:customer_suggestions' %}";
+let suggestTimer=null;
+
+function hideSuggestions(){
+    suggestBox.classList.remove("show");
+    suggestBox.innerHTML="";
+}
+
+function renderSuggestions(items){
+    if(!items||!items.length){
+        hideSuggestions();
+        return;
+    }
+
+    suggestBox.innerHTML="";
+
+    items.forEach(item=>{
+        const btn=document.createElement("button");
+        btn.type="button";
+        btn.className="suggest-item";
+
+        const name=document.createElement("span");
+        name.textContent=item.name;
+
+        const phone=document.createElement("span");
+        phone.className="suggest-phone";
+        phone.textContent=item.phone||"No phone";
+
+        btn.append(name,phone);
+
+        btn.onclick=()=>{
+            nameInput.value=item.name;
+            if(item.phone) phoneInput.value=item.phone;
+            hideSuggestions();
+        };
+
+        suggestBox.appendChild(btn);
+    });
+
+    suggestBox.classList.add("show");
+}
+
+nameInput.addEventListener("input",()=>{
+    clearTimeout(suggestTimer);
+
+    const q=nameInput.value.trim();
+
+    if(!q){
+        hideSuggestions();
+        return;
+    }
+
+    suggestTimer=setTimeout(async()=>{
+        try{
+            const response=await fetch(`${suggestUrl}?q=${encodeURIComponent(q)}`);
+
+            if(!response.ok) return;
+
+            const data=await response.json();
+            renderSuggestions(data.suggestions);
+        }catch(error){
+            hideSuggestions();
+        }
+    },180);
+});
+
+document.addEventListener("click",event=>{
+    if(!event.target.closest(".suggest-wrap")){
+        hideSuggestions();
+    }
+});
+
+const netBadge=document.getElementById("net-status");
+
+function updateNetStatus(){
+    if(navigator.onLine){
+        netBadge.textContent="Online";
+        netBadge.className="badge online";
+    }else{
+        netBadge.textContent="Offline";
+        netBadge.className="badge offline";
+    }
+}
+
+window.addEventListener("online",updateNetStatus);
+window.addEventListener("offline",updateNetStatus);
+updateNetStatus();
+
+/* Restore existing items if the form reloads after an error. */
+function restoreExistingItems(){
+    const textarea=document.getElementById("items_brought");
+    const savedText=textarea.value.trim();
+
+    if(!savedText) return;
+
+    const lines=savedText.split(/\r?\n/);
+
+    lines.forEach(line=>{
+        const match=line.match(/^(\d+)\s*[x×]\s*(.+?)\s+\(([^)]+)\)$/i);
+
+        if(!match) return;
+
+        const qty=parseInt(match[1],10);
+        const name=match[2].trim();
+        const service=match[3].trim();
+
+        const serviceCode=SERVICE_CODES[service.toLowerCase()];
+        const garment=GARMENT_CATALOG.find(item=>item.name===name);
+
+        if(!garment||!serviceCode) return;
+
+        const price=getPriceForService(garment,serviceCode);
+
+        if(price<=0) return;
+
+        addedItems.push({
+            name:name,
+            service:SERVICE_LABELS[serviceCode],
+            serviceCode:serviceCode,
+            qty:qty,
+            price:price,
+            total:qty*price
+        });
+    });
+
+    if(addedItems.length){
+        updateItems();
+    }
+}
+
+restoreExistingItems();
+recalc();
+</script>
+</body>
+</html>

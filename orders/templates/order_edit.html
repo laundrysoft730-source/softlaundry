@@ -1,0 +1,629 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Order - Soft Laundry</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f3f6fb;
+    color: #18243b;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+    background: #fff;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.06);
+}
+
+h1 {
+    margin: 0 0 8px;
+    color: #1747c8;
+    font-size: 27px;
+}
+
+.subtitle {
+    color: #73809a;
+    margin-bottom: 25px;
+}
+
+.section-title {
+    font-size: 18px;
+    margin: 25px 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e3e9f3;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7deea;
+    border-radius: 7px;
+    font-size: 14px;
+    background: #fff;
+    color: #18243b;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #1747c8;
+}
+
+input:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.garment-row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr .7fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 15px;
+    margin-bottom: 12px;
+    background: #f7f9fd;
+    border: 1px solid #e3e9f3;
+    border-radius: 9px;
+}
+
+.remove-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    border-radius: 7px;
+    padding: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.add-btn {
+    background: #e8efff;
+    color: #1747c8;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 17px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.fee-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.urgent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.urgent input {
+    width: auto;
+}
+
+.urgent label {
+    margin: 0;
+}
+
+.summary {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f3f6fb;
+    border-radius: 9px;
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    font-size: 15px;
+}
+
+.summary-total {
+    border-top: 1px solid #d7deea;
+    padding-top: 14px;
+    margin-top: 14px;
+    font-weight: 700;
+    font-size: 20px;
+    color: #1747c8;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.save-btn, .cancel-btn, .download-btn {
+    display: inline-block;
+    padding: 13px 22px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+}
+
+.save-btn {
+    background: #1747c8;
+    color: white;
+}
+
+.download-btn {
+    background: #15803d;
+    color: white;
+}
+
+.cancel-btn {
+    background: #e8edf5;
+    color: #18243b;
+}
+
+@media(max-width: 900px) {
+    .fee-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 750px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 18px;
+    }
+
+    .garment-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .garment-row > div:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .fee-grid, .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .actions button, .actions a {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Order</h1>
+    <div class="subtitle">Update customer information and garment details.</div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <h3 class="section-title">Customer Information</h3>
+
+        <div class="form-grid">
+            <div>
+                <label>Customer Name</label>
+                <input type="text" name="customer_name"
+                       value="{{ order.customer_name }}" required>
+            </div>
+
+            <div>
+                <label>Phone Number</label>
+                <input type="text" name="customer_phone"
+                       value="{{ order.customer_phone }}" required>
+            </div>
+        </div>
+
+        <h3 class="section-title">Garment Details</h3>
+
+        <div id="garment-container">
+
+            {% for item in garments %}
+            <div class="garment-row">
+
+                <div>
+                    <label>Garment</label>
+                    <select name="garment_name[]" class="garment-select"
+                            required onchange="updateGarmentPrice(this)">
+                        <option value="">Select garment</option>
+
+                        {% for catalog_name, catalog_prices in garment_catalog.items %}
+                        <option value="{{ catalog_name }}"
+                            {% if item.garment_name == catalog_name %}selected{% endif %}>
+                            {{ catalog_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Service</label>
+                    <select name="service[]" class="service-select" required
+                            onchange="updateGarmentPrice(this)">
+                        {% for value, label in service_choices %}
+                        <option value="{{ value }}"
+                            {% if item.service == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Quantity</label>
+                    <input type="number" name="quantity[]"
+                           class="quantity-input" min="1"
+                           value="{{ item.quantity }}" required
+                           oninput="calculateTotal()">
+                </div>
+
+                <div>
+                    <label>Unit Price (₦)</label>
+                    <input type="number" name="unit_price[]"
+                           class="price-input" min="0" step="0.01"
+                           value="{{ item.unit_price }}" required
+                           oninput="calculateTotal()">
+                </div>
+
+                <button type="button" class="remove-btn"
+                        onclick="removeGarment(this)">
+                    Remove
+                </button>
+
+            </div>
+            {% empty %}
+            <p>No garment items found for this order.</p>
+            {% endfor %}
+
+        </div>
+
+        <button type="button" class="add-btn" onclick="addGarment()">
+            + Add Another Garment
+        </button>
+
+        <h3 class="section-title">Fulfillment & Additional Charges</h3>
+
+        <div class="fee-grid">
+
+            <div>
+                <label>Fulfillment Type</label>
+                <select name="fulfillment_type" id="fulfillment-type"
+                        onchange="updateFulfillmentLabel(); calculateTotal();">
+
+                    <option value="SHOP"
+                        {% if order.fulfillment_type == "SHOP" %}selected{% endif %}>
+                        Shop Collection
+                    </option>
+
+                    <option value="PICKUP"
+                        {% if order.fulfillment_type == "PICKUP" %}selected{% endif %}>
+                        Pickup Only
+                    </option>
+
+                    <option value="DELIVERY"
+                        {% if order.fulfillment_type == "DELIVERY" %}selected{% endif %}>
+                        Delivery Only
+                    </option>
+
+                    <option value="PICKUP_DELIVERY"
+                        {% if order.fulfillment_type == "PICKUP_DELIVERY" or order.fulfillment_type == "PICKUP_AND_DELIVERY" %}selected{% endif %}>
+                        Pickup & Delivery
+                    </option>
+
+                </select>
+            </div>
+
+            <div>
+                <label>Discount (₦)</label>
+                <input type="number" name="discount" id="discount"
+                       min="0" step="0.01"
+                       value="{{ order.discount|default:0 }}"
+                       oninput="calculateTotal()">
+            </div>
+
+            <div>
+                <label>Express Fee (₦)</label>
+                <input type="number" name="express_fee" id="express-fee"
+                       min="0" step="0.01"
+                       value="{{ order.express_fee|default:0 }}"
+                       oninput="calculateTotal()">
+            </div>
+
+            <div>
+                <label id="fulfillment-fee-label">Pickup / Delivery Fee (₦)</label>
+                <input type="number" name="fulfillment_fee"
+                       id="fulfillment-fee" min="0" step="0.01"
+                       value="{{ order.fulfillment_fee|default:0 }}"
+                       oninput="calculateTotal()">
+            </div>
+
+        </div>
+
+        <div class="urgent">
+            <input type="checkbox" name="is_urgent" id="is-urgent"
+                   {% if order.is_urgent %}checked{% endif %}
+                   onchange="calculateTotal()">
+            <label for="is-urgent">Urgent Order</label>
+        </div>
+
+        <div class="summary">
+
+            <div class="summary-line">
+                <span>Garment Subtotal</span>
+                <strong id="subtotal-display">₦0.00</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Express Fee</span>
+                <strong id="express-display">₦0.00</strong>
+            </div>
+
+            <div class="summary-line">
+                <span id="fulfillment-summary-label">Pickup / Delivery Fee</span>
+                <strong id="fulfillment-display">₦0.00</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Discount</span>
+                <strong id="discount-display">₦0.00</strong>
+            </div>
+
+            <div class="summary-line summary-total">
+                <span>Total Amount</span>
+                <strong id="total-display">₦0.00</strong>
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+
+            <a href="{% url 'orders:records' %}" class="cancel-btn">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+</div>
+
+{{ garment_catalog|json_script:"garment-catalog-data" }}
+
+<template id="garment-template">
+    <div class="garment-row">
+
+        <div>
+            <label>Garment</label>
+            <select name="garment_name[]" class="garment-select"
+                    required onchange="updateGarmentPrice(this)">
+                <option value="">Select garment</option>
+                {% for catalog_name, catalog_prices in garment_catalog.items %}
+                <option value="{{ catalog_name }}">{{ catalog_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Service</label>
+            <select name="service[]" class="service-select" required
+                    onchange="updateGarmentPrice(this)">
+                {% for value, label in service_choices %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Quantity</label>
+            <input type="number" name="quantity[]" class="quantity-input"
+                   min="1" value="1" required oninput="calculateTotal()">
+        </div>
+
+        <div>
+            <label>Unit Price (₦)</label>
+            <input type="number" name="unit_price[]" class="price-input"
+                   min="0" step="0.01" value="0" required
+                   oninput="calculateTotal()">
+        </div>
+
+        <button type="button" class="remove-btn"
+                onclick="removeGarment(this)">
+            Remove
+        </button>
+
+    </div>
+</template>
+
+<script>
+const garmentCatalog = JSON.parse(
+    document.getElementById("garment-catalog-data").textContent
+);
+
+function formatMoney(value) {
+    return "₦" + Number(value || 0).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function updateGarmentPrice(element) {
+    const row = element.closest(".garment-row");
+
+    const garment = row.querySelector(".garment-select").value;
+    const service = row.querySelector(".service-select").value;
+    const priceInput = row.querySelector(".price-input");
+
+    const prices = garmentCatalog[garment];
+
+    if (
+        prices &&
+        prices[service] !== null &&
+        prices[service] !== undefined &&
+        prices[service] !== ""
+    ) {
+        priceInput.value = prices[service];
+    } else {
+        priceInput.value = 0;
+    }
+
+    calculateTotal();
+}
+
+function addGarment() {
+    const template = document.getElementById("garment-template");
+    const clone = template.content.cloneNode(true);
+
+    document.getElementById("garment-container").appendChild(clone);
+    calculateTotal();
+}
+
+function removeGarment(button) {
+    const container = document.getElementById("garment-container");
+    const rows = container.querySelectorAll(".garment-row");
+
+    if (rows.length <= 1) {
+        alert("An order must have at least one garment.");
+        return;
+    }
+
+    button.closest(".garment-row").remove();
+    calculateTotal();
+}
+
+function updateFulfillmentLabel() {
+    const type = document.getElementById("fulfillment-type").value;
+    const label = document.getElementById("fulfillment-fee-label");
+    const summaryLabel = document.getElementById("fulfillment-summary-label");
+    const feeInput = document.getElementById("fulfillment-fee");
+
+    const labels = {
+        "SHOP": "Shop Collection Fee",
+        "PICKUP": "Pickup Fee",
+        "DELIVERY": "Delivery Fee",
+        "PICKUP_DELIVERY": "Pickup & Delivery Fee",
+        "PICKUP_AND_DELIVERY": "Pickup & Delivery Fee"
+    };
+
+    const selectedLabel = labels[type] || "Fulfillment Fee";
+
+    label.textContent = selectedLabel + " (₦)";
+    summaryLabel.textContent = selectedLabel;
+
+    feeInput.disabled = type === "SHOP";
+
+    if (type === "SHOP") {
+        feeInput.value = 0;
+    }
+}
+
+function calculateTotal() {
+    let subtotal = 0;
+
+    document.querySelectorAll(".garment-row").forEach(row => {
+        const quantity = Number(
+            row.querySelector(".quantity-input").value
+        ) || 0;
+
+        const price = Number(
+            row.querySelector(".price-input").value
+        ) || 0;
+
+        subtotal += quantity * price;
+    });
+
+    const discount = Number(
+        document.getElementById("discount").value
+    ) || 0;
+
+    const expressFee = Number(
+        document.getElementById("express-fee").value
+    ) || 0;
+
+    const fulfillmentFee = Number(
+        document.getElementById("fulfillment-fee").value
+    ) || 0;
+
+    const fulfillmentType =
+        document.getElementById("fulfillment-type").value;
+
+    const urgent = document.getElementById("is-urgent").checked;
+
+    const actualExpressFee = urgent ? expressFee : 0;
+
+    const actualFulfillmentFee =
+        fulfillmentType === "SHOP" ? 0 : fulfillmentFee;
+
+    const total = Math.max(
+        0,
+        subtotal + actualExpressFee + actualFulfillmentFee - discount
+    );
+
+    document.getElementById("subtotal-display").textContent =
+        formatMoney(subtotal);
+
+    document.getElementById("express-display").textContent =
+        formatMoney(actualExpressFee);
+
+    document.getElementById("fulfillment-display").textContent =
+        formatMoney(actualFulfillmentFee);
+
+    document.getElementById("discount-display").textContent =
+        formatMoney(discount);
+
+    document.getElementById("total-display").textContent =
+        formatMoney(total);
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    updateFulfillmentLabel();
+    calculateTotal();
+});
+</script>
+
+</body>
+</html>

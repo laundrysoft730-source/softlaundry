@@ -1,0 +1,597 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Laundry — Settings</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #18243b;
+}
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 245px;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px 20px;
+    border-bottom: 1px solid #1e293b;
+    margin-bottom: 18px;
+}
+
+.brand img {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+    background: white;
+    border-radius: 9px;
+    padding: 3px;
+}
+
+.brand-name { font-size: 17px; font-weight: 750; }
+
+.brand small {
+    display: block;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.nav-list { display: flex; flex-direction: column; gap: 7px; }
+
+.nav-item {
+    padding: 12px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nav-item:hover { background: #1e293b; color: white; }
+
+.nav-item.active {
+    background: #2563eb;
+    color: white;
+    font-weight: 650;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 15px 8px;
+    border-top: 1px solid #1e293b;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.main-area { flex: 1; min-width: 0; }
+
+.topbar {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+}
+
+.logout-btn {
+    padding: 7px 13px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.content {
+    padding: 28px;
+    max-width: 1050px;
+}
+
+.heading { margin-bottom: 22px; }
+.heading h1 { margin: 0 0 6px; font-size: 25px; }
+.heading p { margin: 0; color: #73809a; font-size: 13px; }
+
+.panel {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    padding: 25px;
+    max-width: 700px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 7px rgba(15,23,42,.035);
+}
+
+.panel h2 { margin: 0 0 8px; font-size: 18px; }
+
+.description {
+    color: #73809a;
+    font-size: 13px;
+    margin-bottom: 22px;
+    line-height: 1.6;
+}
+
+.field { margin-bottom: 17px; }
+
+.field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.field input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    padding: 12px;
+    font-size: 14px;
+    background: white;
+}
+
+.field input:focus {
+    border-color: #1747c8;
+    box-shadow: 0 0 0 3px rgba(23,71,200,.10);
+}
+
+.password-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.password-wrap:focus-within {
+    border-color: #1747c8;
+    box-shadow: 0 0 0 3px rgba(23,71,200,.10);
+}
+
+.password-wrap input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.password-wrap button {
+    border: 0;
+    background: white;
+    padding: 10px;
+    cursor: pointer;
+    color: #1747c8;
+    font-weight: 650;
+}
+
+.save-btn {
+    background: #1747c8;
+    color: white;
+    border: 0;
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.save-btn:hover { background: #1039a7; }
+
+.secondary-btn {
+    background: #334155;
+    color: white;
+    border: 0;
+    padding: 10px 17px;
+    border-radius: 7px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.secondary-btn:hover { background: #1e293b; }
+
+.message {
+    padding: 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.notice {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 20px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.menu-toggle { display: none; }
+
+@media(max-width: 768px) {
+    .menu-toggle {
+        display: inline-block;
+        background: #0f172a;
+        color: white;
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 11px;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -260px;
+        z-index: 30;
+        transition: left .2s;
+    }
+
+    .sidebar.open { left: 0; }
+
+    .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #0007;
+        z-index: 20;
+    }
+
+    .overlay.show { display: block; }
+}
+
+@media(max-width: 550px) {
+    .content { padding: 15px; }
+    .panel { padding: 18px; }
+    .topbar { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="overlay" class="overlay" onclick="toggleMenu(false)"></div>
+
+<div class="app-shell">
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <img src="{% static 'soft_laundry_logo.jpg' %}" alt="Logo">
+        <div class="brand-name">
+            Soft Laundry
+            <small>Management Workspace</small>
+        </div>
+    </div>
+
+    <nav class="nav-list">
+        <a href="{% url 'orders:home' %}" class="nav-item">▦ Dashboard</a>
+        <a href="{% url 'orders:order_create' %}" class="nav-item">＋ New Order</a>
+        <a href="{% url 'orders:records' %}" class="nav-item">▤ Orders</a>
+        <a href="{% url 'orders:price_list' %}" class="nav-item">₦ Price List</a>
+        <a href="{% url 'orders:expenses' %}" class="nav-item">▣ Expenses</a>
+        <a href="{% url 'orders:settings' %}" class="nav-item active">⚙ Settings</a>
+    </nav>
+
+    <div class="sidebar-footer">Branch Settings</div>
+
+</aside>
+
+<div class="main-area">
+
+<header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <strong>Settings</strong>
+    </div>
+
+    <div class="topbar-right">
+        <span>Soft Laundry</span>
+        <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button class="logout-btn" type="submit">Log Out</button>
+        </form>
+    </div>
+</header>
+
+<main class="content">
+
+    <div class="heading">
+        <h1>Settings</h1>
+        <p>Manage branch accounts and access passwords.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if not unlocked %}
+
+        <section class="panel">
+
+            <h2>Settings Access</h2>
+
+            <p class="description">
+                Enter the Settings password to access branch management
+                and password settings.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="unlock">
+
+                <div class="field">
+                    <label for="settings_password">Settings Password</label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="settings_password"
+                            name="settings_password"
+                            placeholder="Enter Settings password"
+                            required
+                            autofocus
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword('settings_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="save-btn">
+                    Unlock Settings
+                </button>
+            </form>
+
+            <div class="notice">
+                <strong>Important:</strong> This password is used to unlock
+                Settings. It is not the password employees use to sign in
+                to their branch.
+            </div>
+
+        </section>
+
+    {% else %}
+
+        <section class="panel">
+
+            <h2>Create Branch Account</h2>
+
+            <p class="description">
+                Create an independent branch account. Each branch has its own
+                login code, password, orders, customers, expenses and prices.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_branch">
+
+                <div class="field">
+                    <label for="branch_name">Branch Name</label>
+                    <input
+                        type="text"
+                        id="branch_name"
+                        name="branch_name"
+                        placeholder="e.g. Ikeja Branch"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="branch_code">Branch Login Code</label>
+                    <input
+                        type="text"
+                        id="branch_code"
+                        name="branch_code"
+                        placeholder="e.g. IKEJA"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="branch_password">Branch Login Password</label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="branch_password"
+                            name="branch_password"
+                            minlength="8"
+                            placeholder="At least 8 characters"
+                            required
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword('branch_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="confirm_branch_password">
+                        Confirm Branch Password
+                    </label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="confirm_branch_password"
+                            name="confirm_branch_password"
+                            minlength="8"
+                            placeholder="Enter the password again"
+                            required
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword('confirm_branch_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="save-btn">
+                    Create Branch Account
+                </button>
+            </form>
+
+            <div class="notice">
+                <strong>Branch independence:</strong> A new branch starts
+                with its own separate records and price settings. Its login
+                credentials are independent of other branches.
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Change Current Branch Password</h2>
+
+            <p class="description">
+                Change the login password for the branch currently signed in.
+                This does not change the passwords of other branches.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_branch_password">
+
+                <div class="field">
+                    <label for="current_password">Current Branch Password</label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="current_password"
+                            name="current_password"
+                            placeholder="Enter current branch password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword('current_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="new_password">New Branch Password</label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="new_password"
+                            name="new_password"
+                            minlength="8"
+                            placeholder="At least 8 characters"
+                            required
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword('new_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="confirm_password">Confirm New Password</label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            minlength="8"
+                            placeholder="Enter the new password again"
+                            required
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword('confirm_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="save-btn">
+                    Save New Branch Password
+                </button>
+            </form>
+
+            <div class="notice">
+                <strong>Important:</strong> This changes only the current
+                branch's login password. The Settings password and other
+                branches' login passwords remain unchanged.
+            </div>
+
+        </section>
+
+        <form method="post" style="margin-bottom:25px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="lock">
+            <button type="submit" class="secondary-btn">
+                Lock Settings
+            </button>
+        </form>
+
+    {% endif %}
+
+</main>
+</div>
+</div>
+
+<script>
+function toggleMenu(forceState) {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+
+    const open = typeof forceState === "boolean"
+        ? forceState
+        : !sidebar.classList.contains("open");
+
+    sidebar.classList.toggle("open", open);
+    overlay.classList.toggle("show", open);
+}
+
+function togglePassword(id, button) {
+    const input = document.getElementById(id);
+    const visible = input.type === "password";
+
+    input.type = visible ? "text" : "password";
+    button.textContent = visible ? "Hide" : "Show";
+}
+</script>
+
+</body>
+</html>

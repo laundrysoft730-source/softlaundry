@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Soft Laundry</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 410px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .subtitle { margin: 0 0 20px; color: #64748b; font-size: 14px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #0f172a;
+    }
+    button {
+      width: 100%;
+      padding: 11px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    button:hover { background: #1e293b; }
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .error-box ul { margin: 0; padding-left: 18px; }
+    .footer-link {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #475569;
+    }
+    .footer-link a {
+      color: #0f172a;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .footer-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Enter the fixed code from your admin to register</p>
+
+    {% if errors %}
+      <div class="error-box">
+        <ul>
+          {% for error in errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      <label for="invite_code">Admin Code</label>
+      <input
+        type="text"
+        id="invite_code"
+        name="invite_code"
+        value="{{ form_data.invite_code }}"
+        autocomplete="off"
+        required
+        autofocus
+      />
+
+      <label for="full_name">Full Name</label>
+      <input
+        type="text"
+        id="full_name"
+        name="full_name"
+        value="{{ form_data.full_name }}"
+        autocomplete="name"
+        required
+      />
+
+      <label for="username">Username</label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        value="{{ form_data.username }}"
+        autocomplete="username"
+        required
+      />
+
+      <label for="password1">Password</label>
+      <input
+        type="password"
+        id="password1"
+        name="password1"
+        autocomplete="new-password"
+        required
+      />
+
+      <label for="password2">Confirm Password</label>
+      <input
+        type="password"
+        id="password2"
+        name="password2"
+        autocomplete="new-password"
+        required
+      />
+
+      <button type="submit">Create Account</button>
+    </form>
+
+    <div class="footer-link">
+      Already have an account? <a href="{% url 'orders:login' %}">Sign In</a>
+    </div>
+  </div>
+</body>
+</html>
