@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -165,7 +166,7 @@ input:disabled {
     flex-wrap: wrap;
 }
 
-.save-btn, .cancel-btn, .download-btn {
+.save-btn, .cancel-btn {
     display: inline-block;
     padding: 13px 22px;
     border-radius: 7px;
@@ -179,11 +180,6 @@ input:disabled {
 
 .save-btn {
     background: #1747c8;
-    color: white;
-}
-
-.download-btn {
-    background: #15803d;
     color: white;
 }
 
@@ -235,7 +231,9 @@ input:disabled {
 <div class="container">
 
     <h1>Edit Order</h1>
-    <div class="subtitle">Update customer information and garment details.</div>
+    <div class="subtitle">
+        Update customer information and garment details.
+    </div>
 
     <form method="POST">
         {% csrf_token %}
@@ -245,14 +243,18 @@ input:disabled {
         <div class="form-grid">
             <div>
                 <label>Customer Name</label>
-                <input type="text" name="customer_name"
-                       value="{{ order.customer_name }}" required>
+                <input type="text"
+                       name="customer_name"
+                       value="{{ order.customer_name }}"
+                       required>
             </div>
 
             <div>
                 <label>Phone Number</label>
-                <input type="text" name="customer_phone"
-                       value="{{ order.customer_phone }}" required>
+                <input type="text"
+                       name="customer_phone"
+                       value="{{ order.customer_phone }}"
+                       required>
             </div>
         </div>
 
@@ -265,8 +267,12 @@ input:disabled {
 
                 <div>
                     <label>Garment</label>
-                    <select name="garment_name[]" class="garment-select"
-                            required onchange="updateGarmentPrice(this)">
+
+                    <select name="garment_name[]"
+                            class="garment-select"
+                            required
+                            onchange="updateGarmentPrice(this)">
+
                         <option value="">Select garment</option>
 
                         {% for catalog_name, catalog_prices in garment_catalog.items %}
@@ -275,61 +281,84 @@ input:disabled {
                             {{ catalog_name }}
                         </option>
                         {% endfor %}
+
                     </select>
                 </div>
 
                 <div>
                     <label>Service</label>
-                    <select name="service[]" class="service-select" required
+
+                    <select name="service[]"
+                            class="service-select"
+                            required
                             onchange="updateGarmentPrice(this)">
+
                         {% for value, label in service_choices %}
                         <option value="{{ value }}"
                             {% if item.service == value %}selected{% endif %}>
                             {{ label }}
                         </option>
                         {% endfor %}
+
                     </select>
                 </div>
 
                 <div>
                     <label>Quantity</label>
-                    <input type="number" name="quantity[]"
-                           class="quantity-input" min="1"
-                           value="{{ item.quantity }}" required
+
+                    <input type="number"
+                           name="quantity[]"
+                           class="quantity-input"
+                           min="1"
+                           value="{{ item.quantity }}"
+                           required
                            oninput="calculateTotal()">
                 </div>
 
                 <div>
                     <label>Unit Price (₦)</label>
-                    <input type="number" name="unit_price[]"
-                           class="price-input" min="0" step="0.01"
-                           value="{{ item.unit_price }}" required
+
+                    <input type="number"
+                           name="unit_price[]"
+                           class="price-input"
+                           min="0"
+                           step="0.01"
+                           value="{{ item.unit_price }}"
+                           required
                            oninput="calculateTotal()">
                 </div>
 
-                <button type="button" class="remove-btn"
+                <button type="button"
+                        class="remove-btn"
                         onclick="removeGarment(this)">
                     Remove
                 </button>
 
             </div>
+
             {% empty %}
             <p>No garment items found for this order.</p>
             {% endfor %}
 
         </div>
 
-        <button type="button" class="add-btn" onclick="addGarment()">
+        <button type="button"
+                class="add-btn"
+                onclick="addGarment()">
             + Add Another Garment
         </button>
 
-        <h3 class="section-title">Fulfillment & Additional Charges</h3>
+        <h3 class="section-title">
+            Fulfillment & Additional Charges
+        </h3>
 
         <div class="fee-grid">
 
             <div>
                 <label>Fulfillment Type</label>
-                <select name="fulfillment_type" id="fulfillment-type"
+
+                <select name="fulfillment_type"
+                        id="fulfillment-type"
                         onchange="updateFulfillmentLabel(); calculateTotal();">
 
                     <option value="SHOP"
@@ -357,24 +386,38 @@ input:disabled {
 
             <div>
                 <label>Discount (₦)</label>
-                <input type="number" name="discount" id="discount"
-                       min="0" step="0.01"
+
+                <input type="number"
+                       name="discount"
+                       id="discount"
+                       min="0"
+                       step="0.01"
                        value="{{ order.discount|default:0 }}"
                        oninput="calculateTotal()">
             </div>
 
             <div>
                 <label>Express Fee (₦)</label>
-                <input type="number" name="express_fee" id="express-fee"
-                       min="0" step="0.01"
+
+                <input type="number"
+                       name="express_fee"
+                       id="express-fee"
+                       min="0"
+                       step="0.01"
                        value="{{ order.express_fee|default:0 }}"
                        oninput="calculateTotal()">
             </div>
 
             <div>
-                <label id="fulfillment-fee-label">Pickup / Delivery Fee (₦)</label>
-                <input type="number" name="fulfillment_fee"
-                       id="fulfillment-fee" min="0" step="0.01"
+                <label id="fulfillment-fee-label">
+                    Pickup / Delivery Fee (₦)
+                </label>
+
+                <input type="number"
+                       name="fulfillment_fee"
+                       id="fulfillment-fee"
+                       min="0"
+                       step="0.01"
                        value="{{ order.fulfillment_fee|default:0 }}"
                        oninput="calculateTotal()">
             </div>
@@ -382,9 +425,12 @@ input:disabled {
         </div>
 
         <div class="urgent">
-            <input type="checkbox" name="is_urgent" id="is-urgent"
+            <input type="checkbox"
+                   name="is_urgent"
+                   id="is-urgent"
                    {% if order.is_urgent %}checked{% endif %}
                    onchange="calculateTotal()">
+
             <label for="is-urgent">Urgent Order</label>
         </div>
 
@@ -401,7 +447,9 @@ input:disabled {
             </div>
 
             <div class="summary-line">
-                <span id="fulfillment-summary-label">Pickup / Delivery Fee</span>
+                <span id="fulfillment-summary-label">
+                    Pickup / Delivery Fee
+                </span>
                 <strong id="fulfillment-display">₦0.00</strong>
             </div>
 
@@ -423,7 +471,8 @@ input:disabled {
                 Save Changes
             </button>
 
-            <a href="{% url 'orders:records' %}" class="cancel-btn">
+            <a href="{% url 'orders:records' %}"
+               class="cancel-btn">
                 Cancel
             </a>
 
@@ -435,48 +484,78 @@ input:disabled {
 {{ garment_catalog|json_script:"garment-catalog-data" }}
 
 <template id="garment-template">
+
     <div class="garment-row">
 
         <div>
             <label>Garment</label>
-            <select name="garment_name[]" class="garment-select"
-                    required onchange="updateGarmentPrice(this)">
+
+            <select name="garment_name[]"
+                    class="garment-select"
+                    required
+                    onchange="updateGarmentPrice(this)">
+
                 <option value="">Select garment</option>
+
                 {% for catalog_name, catalog_prices in garment_catalog.items %}
-                <option value="{{ catalog_name }}">{{ catalog_name }}</option>
+                <option value="{{ catalog_name }}">
+                    {{ catalog_name }}
+                </option>
                 {% endfor %}
+
             </select>
         </div>
 
         <div>
             <label>Service</label>
-            <select name="service[]" class="service-select" required
+
+            <select name="service[]"
+                    class="service-select"
+                    required
                     onchange="updateGarmentPrice(this)">
+
                 {% for value, label in service_choices %}
-                <option value="{{ value }}">{{ label }}</option>
+                <option value="{{ value }}">
+                    {{ label }}
+                </option>
                 {% endfor %}
+
             </select>
         </div>
 
         <div>
             <label>Quantity</label>
-            <input type="number" name="quantity[]" class="quantity-input"
-                   min="1" value="1" required oninput="calculateTotal()">
+
+            <input type="number"
+                   name="quantity[]"
+                   class="quantity-input"
+                   min="1"
+                   value="1"
+                   required
+                   oninput="calculateTotal()">
         </div>
 
         <div>
             <label>Unit Price (₦)</label>
-            <input type="number" name="unit_price[]" class="price-input"
-                   min="0" step="0.01" value="0" required
+
+            <input type="number"
+                   name="unit_price[]"
+                   class="price-input"
+                   min="0"
+                   step="0.01"
+                   value="0"
+                   required
                    oninput="calculateTotal()">
         </div>
 
-        <button type="button" class="remove-btn"
+        <button type="button"
+                class="remove-btn"
                 onclick="removeGarment(this)">
             Remove
         </button>
 
     </div>
+
 </template>
 
 <script>
@@ -491,6 +570,12 @@ function formatMoney(value) {
     });
 }
 
+/*
+ * Only update the price when the user deliberately
+ * changes the garment or service.
+ *
+ * Do not call this function when the edit page loads.
+ */
 function updateGarmentPrice(element) {
     const row = element.closest(".garment-row");
 
@@ -519,6 +604,7 @@ function addGarment() {
     const clone = template.content.cloneNode(true);
 
     document.getElementById("garment-container").appendChild(clone);
+
     calculateTotal();
 }
 
@@ -532,11 +618,13 @@ function removeGarment(button) {
     }
 
     button.closest(".garment-row").remove();
+
     calculateTotal();
 }
 
 function updateFulfillmentLabel() {
     const type = document.getElementById("fulfillment-type").value;
+
     const label = document.getElementById("fulfillment-fee-label");
     const summaryLabel = document.getElementById("fulfillment-summary-label");
     const feeInput = document.getElementById("fulfillment-fee");
@@ -619,6 +707,12 @@ function calculateTotal() {
         formatMoney(total);
 }
 
+/*
+ * On page load, calculate using the prices already
+ * stored in the existing order.
+ *
+ * Do not replace them with current catalogue prices.
+ */
 document.addEventListener("DOMContentLoaded", function() {
     updateFulfillmentLabel();
     calculateTotal();
