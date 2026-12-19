@@ -1448,10 +1448,7 @@ def master_admin_dashboard(request):
                 branch.save(update_fields=["is_active"])
 
                 status = "activated" if branch.is_active else "deactivated"
-                messages.success(
-                    request,
-                    f"{branch.name} has been {status}."
-                )
+                messages.success(request, f"{branch.name} has been {status}.")
 
             elif action == "reset_password":
                 new_password = request.POST.get("new_password", "").strip()
