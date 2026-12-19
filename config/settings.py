@@ -23,9 +23,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-)k1!ppoi+ag2ioiflfxvknggnzte37pavlc98co-!e$pje_8n2'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+import os
 
-ALLOWED_HOSTS = []
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
+
+ALLOWED_HOSTS = [
+    "softlaundry.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://softlaundry.onrender.com",
+]
 
 import os
 MASTER_ADMIN_BRANCH_CODE = "SOFTMASTERADMIN"
