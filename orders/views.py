@@ -1369,11 +1369,10 @@ def master_admin_dashboard(request):
         default=None,
     )
 
-    error = ""
-
     if request.method == "POST":
         action = request.POST.get("action", "").strip()
 
+        # SELECT BRANCH
         if action == "select_branch":
             branch_code = request.POST.get("branch_code", "").strip()
 
@@ -1382,16 +1381,23 @@ def master_admin_dashboard(request):
             ).first()
 
             if branch:
-                request.session["soft_laundry_master_selected_branch_id"] = branch.pk
+                request.session[
+                    "soft_laundry_master_selected_branch_id"
+                ] = branch.pk
+
                 messages.success(
                     request,
                     f"{branch.name} selected. You can now manage this branch."
                 )
             else:
-                messages.error(request, "That branch code does not exist.")
+                messages.error(
+                    request,
+                    "That branch code does not exist."
+                )
 
             return redirect("orders:master_admin_dashboard")
 
+        # CREATE BRANCH
         elif action == "create_branch":
             name = request.POST.get("branch_name", "").strip()
             code = request.POST.get("branch_code", "").strip()
@@ -1399,13 +1405,22 @@ def master_admin_dashboard(request):
             confirm = request.POST.get("confirm_password", "").strip()
 
             if not name or not code or not password:
-                messages.error(request, "Complete all branch creation fields.")
+                messages.error(
+                    request,
+                    "Complete all branch creation fields."
+                )
 
             elif password != confirm:
-                messages.error(request, "The branch passwords do not match.")
+                messages.error(
+                    request,
+                    "The branch passwords do not match."
+                )
 
             elif Branch.objects.filter(code__iexact=code).exists():
-                messages.error(request, "That branch code already exists.")
+                messages.error(
+                    request,
+                    "That branch code already exists."
+                )
 
             else:
                 Branch.objects.create(
@@ -1414,12 +1429,23 @@ def master_admin_dashboard(request):
                     password_hash=make_password(password),
                     is_active=True,
                 )
-                messages.success(request, "Branch created successfully.")
+
+                messages.success(
+                    request,
+                    "Branch created successfully."
+                )
 
             return redirect("orders:master_admin_dashboard")
 
-        elif action in ("toggle_branch", "reset_password"):
-            branch_code = request.POST.get("branch_code", "").strip()
+        # BRANCH MANAGEMENT
+        elif action in (
+            "toggle_branch",
+            "reset_password",
+            "delete_branch",
+        ):
+            branch_code = request.POST.get(
+                "branch_code", ""
+            ).strip()
 
             branch = Branch.objects.filter(
                 code__iexact=branch_code
@@ -1436,44 +1462,121 @@ def master_admin_dashboard(request):
                 "soft_laundry_master_selected_branch_id"
             )
 
-            if selected_id != branch.pk:
+            if str(selected_id) != str(branch.pk):
                 messages.error(
                     request,
                     "Select this branch using its code before managing it."
                 )
                 return redirect("orders:master_admin_dashboard")
 
+            # ACTIVATE / DEACTIVATE BRANCH
             if action == "toggle_branch":
                 branch.is_active = not branch.is_active
-                branch.save(update_fields=["is_active"])
 
-                status = "activated" if branch.is_active else "deactivated"
-                messages.success(request, f"{branch.name} has been {status}.")
+                branch.save(
+                    update_fields=["is_active"]
+                )
 
+                status = (
+                    "activated"
+                    if branch.is_active
+                    else "deactivated"
+                )
+
+                messages.success(
+                    request,
+                    f"{branch.name} has been {status}."
+                )
+
+            # RESET BRANCH PASSWORD
             elif action == "reset_password":
-                new_password = request.POST.get("new_password", "").strip()
-                confirm = request.POST.get("confirm_password", "").strip()
+                new_password = request.POST.get(
+                    "new_password", ""
+                ).strip()
 
-                if not new_password:
-                    messages.error(request, "Enter the new branch password.")
+                confirm = request.POST.get(
+                    "confirm_password", ""
+                ).strip()
+
+                if len(new_password) < 8:
+                    messages.error(
+                        request,
+                        "Password must contain at least 8 characters."
+                    )
+
                 elif new_password != confirm:
-                    messages.error(request, "The passwords do not match.")
+                    messages.error(
+                        request,
+                        "The passwords do not match."
+                    )
+
                 else:
-                    branch.password_hash = make_password(new_password)
-                    branch.save(update_fields=["password_hash"])
+                    branch.password_hash = make_password(
+                        new_password
+                    )
+
+                    branch.save(
+                        update_fields=["password_hash"]
+                    )
+
                     messages.success(
                         request,
                         f"The password for {branch.name} has been reset."
                     )
 
+            # PERMANENTLY DELETE BRANCH
+            elif action == "delete_branch":
+                linked_records = []
+
+                for relation in branch._meta.related_objects:
+                    related_model = relation.related_model
+                    related_field = relation.field.name
+
+                    if related_model._default_manager.filter(
+                        **{related_field: branch}
+                    ).exists():
+                        linked_records.append(
+                            related_model._meta.verbose_name_plural
+                        )
+
+                if linked_records:
+                    messages.error(
+                        request,
+                        "This branch cannot be deleted because it has "
+                        "linked records: "
+                        + ", ".join(linked_records)
+                        + ". Deactivate it instead to preserve its history."
+                    )
+
+                else:
+                    branch_name = branch.name
+
+                    branch.delete()
+
+                    request.session.pop(
+                        "soft_laundry_master_selected_branch_id",
+                        None,
+                    )
+
+                    messages.success(
+                        request,
+                        f"{branch_name} has been permanently deleted."
+                    )
+
             return redirect("orders:master_admin_dashboard")
 
+        # LEAVE SELECTED BRANCH
         elif action == "leave_branch":
             request.session.pop(
                 "soft_laundry_master_selected_branch_id",
                 None,
             )
-            messages.success(request, "You have left the selected branch.")
+
+            messages.success(
+                request,
+                "You have left the selected branch."
+            )
+
             return redirect("orders:master_admin_dashboard")
 
     return render(

@@ -24,7 +24,6 @@
 }
 
 * { box-sizing: border-box; }
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -35,7 +34,6 @@ body {
 }
 
 button, input { font: inherit; }
-
 button, a { -webkit-tap-highlight-color: transparent; }
 
 /* SIDEBAR */
@@ -143,11 +141,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .logout {
     display: block;
+    width: 100%;
     color: #ffc3c3;
+    background: transparent;
+    border: 0;
+    text-align: left;
     text-decoration: none;
     padding: 11px 12px;
     border-radius: 8px;
     font-size: 13px;
+    cursor: pointer;
 }
 
 .logout:hover { background: #442c3b; }
@@ -177,9 +180,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     color: var(--muted);
 }
 
-.topbar-title strong {
-    color: var(--ink);
-}
+.topbar-title strong { color: var(--ink); }
 
 .topbar-right {
     display: flex;
@@ -438,7 +439,6 @@ tbody tr:hover { background: #fafcff; }
 }
 
 .field { min-width: 0; }
-
 .field.full { grid-column: 1 / -1; }
 
 label {
@@ -606,17 +606,11 @@ hr {
     }
 
     .sidebar.open { transform: translateX(0); }
-
     .main { margin-left: 0; }
-
     .topbar { padding: 0 18px; height: 65px; }
-
     .mobile-menu { display: block; }
-
     .content { padding: 25px 17px 40px; }
-
     .page-heading h1 { font-size: 22px; }
-
     .section { padding: 18px; }
 }
 
@@ -655,7 +649,6 @@ hr {
         System Overview
     </a>
 
-
     <div class="sidebar-bottom">
         <div class="admin-profile">
             <div class="avatar">M</div>
@@ -664,12 +657,13 @@ hr {
                 <div class="profile-role">System Administration</div>
             </div>
         </div>
-<form method="POST" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit" class="logout">
-        ↪ &nbsp; Sign out
-    </button>
-</form>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout">
+                ↪ &nbsp; Sign out
+            </button>
+        </form>
     </div>
 </aside>
 
@@ -954,6 +948,7 @@ hr {
                         {{ selected_branch.code }}
                     </div>
                 </div>
+
                 {% if selected_branch.is_active %}
                 <span class="status active">Active</span>
                 {% else %}
@@ -962,6 +957,8 @@ hr {
             </div>
 
             <div class="access-grid">
+
+                <!-- BRANCH AVAILABILITY -->
 
                 <div class="access-box">
                     <h3>Branch Availability</h3>
@@ -989,6 +986,8 @@ hr {
                         {% endif %}
                     </form>
                 </div>
+
+                <!-- RESET BRANCH PASSWORD -->
 
                 <div class="access-box">
                     <h3>Reset Branch Password</h3>
@@ -1019,6 +1018,32 @@ hr {
                     </form>
                 </div>
 
+            </div>
+
+            <!-- DELETE BRANCH: BELOW THE TWO ACCESS BOXES -->
+
+            <div class="access-box" style="border-color:#f2c9c5;">
+                <h3 style="color:#c0392b;">Delete Branch</h3>
+                <p>
+                    Permanently delete this branch if it has no linked records.
+                    This action cannot be undone.
+                </p>
+
+                <form method="POST"
+                      onsubmit="return confirm('Are you sure you want to permanently delete this branch? This cannot be undone.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_branch">
+
+                    <label>Confirm Branch Code</label>
+                    <input type="text"
+                           name="branch_code"
+                           placeholder="Enter branch code"
+                           required>
+
+                    <button type="submit" class="btn danger">
+                        Permanently Delete Branch
+                    </button>
+                </form>
             </div>
 
             {% else %}
