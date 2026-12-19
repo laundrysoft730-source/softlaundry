@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft Laundry | Order Checklist</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #172033;
+    padding: 25px;
+}
+
+.print-area {
+    background: white;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 35px;
+    border-radius: 8px;
+}
+
+.header {
+    text-align: center;
+    border-bottom: 2px solid #1d4ed8;
+    padding-bottom: 18px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 25px;
+    color: #1d4ed8;
+    letter-spacing: 2px;
+}
+
+.header p {
+    margin-top: 7px;
+    font-size: 13px;
+    color: #64748b;
+    letter-spacing: 1px;
+}
+
+.order-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.detail {
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+}
+
+.detail strong {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.detail span {
+    font-weight: bold;
+    color: #111827;
+}
+
+.section-title {
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: #1e293b;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #1d4ed8;
+    color: white;
+    padding: 13px 10px;
+    font-size: 12px;
+    text-align: left;
+}
+
+td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.check-column {
+    text-align: center;
+    width: 90px;
+}
+
+.check-box {
+    width: 20px;
+    height: 20px;
+}
+
+.signature {
+    margin-top: 45px;
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.signature div {
+    width: 45%;
+    border-top: 1px solid #64748b;
+    padding-top: 8px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.actions {
+    max-width: 800px;
+    margin: 20px auto;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.print-btn {
+    background: #1d4ed8;
+    color: white;
+}
+
+.download-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.back-btn {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+@media(max-width: 550px) {
+    body {
+        padding: 10px;
+    }
+
+    .print-area {
+        padding: 18px;
+    }
+
+    .order-details {
+        grid-template-columns: 1fr;
+    }
+
+    th, td {
+        padding: 9px 5px;
+        font-size: 11px;
+    }
+
+    .actions button {
+        flex: 1 1 100%;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .print-area {
+        max-width: 100%;
+        padding: 0;
+        border-radius: 0;
+    }
+
+    .actions {
+        display: none !important;
+    }
+
+    th {
+        background: #1d4ed8 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .detail {
+        background: white !important;
+    }
+
+    .check-box {
+        appearance: none;
+        border: 1px solid black;
+        width: 17px;
+        height: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="print-area" id="orderChecklist">
+
+    <div class="header">
+        <h1>SOFT LAUNDRY</h1>
+        <p>ORDER GARMENT CHECKLIST</p>
+    </div>
+
+    <div class="order-details">
+
+        <div class="detail">
+            <strong>Order Number</strong>
+            <span>#{{ order.id }}</span>
+        </div>
+
+        <div class="detail">
+            <strong>Customer Name</strong>
+            <span>{{ order.customer_name }}</span>
+        </div>
+
+        <div class="detail">
+            <strong>Order Date</strong>
+            <span>{{ order.created_at|date:"d M Y" }}</span>
+        </div>
+
+        <div class="detail">
+            <strong>Phone Number</strong>
+            <span>{{ order.customer_phone }}</span>
+        </div>
+
+    </div>
+
+    <h3 class="section-title">GARMENTS RECEIVED</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>S/N</th>
+                <th>Garment / Item</th>
+                <th>Service</th>
+                <th>Quantity</th>
+                <th class="check-column">Checked</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in garments %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.garment_name }}</td>
+                <td>{{ item.get_service_display|default:item.service }}</td>
+                <td>{{ item.quantity }}</td>
+                <td class="check-column">
+                    <input type="checkbox" class="check-box">
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align:center;">
+                    No garments recorded.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="signature">
+        <div>Checked by</div>
+        <div>Date / Signature</div>
+    </div>
+
+</div>
+
+<div class="actions">
+
+    <button class="print-btn" onclick="window.print()">
+        PRINT ORDER LIST
+    </button>
+
+    <button class="download-btn" onclick="downloadOrderList()">
+        DOWNLOAD ORDER LIST
+    </button>
+
+</div>
+
+<script>
+function downloadOrderList() {
+    const oldTitle = document.title;
+
+    document.title = "Soft-Laundry-Order-{{ order.id }}";
+
+    window.print();
+
+    document.title = oldTitle;
+}
+</script>
+
+</body>
+</html>

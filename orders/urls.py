@@ -1,7 +1,8 @@
 
 from django.urls import path
 from . import views
-
+from .views import order_delete_view
+from .views import print_order_list_view
 app_name = "orders"
 
 urlpatterns = [
@@ -54,4 +55,14 @@ urlpatterns = [
 
     path("settings/", views.company_settings_view, name="settings"),
     path("master-admin/", views.master_admin_dashboard, name="master_admin_dashboard"),
+    path(
+    "orders/<int:order_id>/delete/",
+    order_delete_view,
+    name="order_delete",
+),
+    path(
+    "orders/<int:order_id>/print-list/",
+    print_order_list_view,
+    name="print_order_list"
+),
 ]

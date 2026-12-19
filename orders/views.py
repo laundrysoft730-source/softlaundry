@@ -1,4 +1,3 @@
-
 import json
 import re
 from decimal import Decimal, InvalidOperation
@@ -8,16 +7,13 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import transaction
-from django.db.models import F, Sum
+from django.db.models import F, Sum, Q, Count, DecimalField, ExpressionWrapper
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.dateparse import parse_date
-from django.utils.text import slugify
 from django.views.decorators.http import require_POST
-from django.db.models import Count, Sum, Q
 from django.utils import timezone
 from django.utils.text import slugify
-from django.contrib import messages
 from .models import (
     Branch,
     BranchGarment,
@@ -62,6 +58,12 @@ SERVICE_LABELS = {
     "starching": "STARCHING",
     "starching + ironing": "STARCHING_IRON",
     "starching + washing": "STARCHING_WASH",
+    "wash_iron": "WASH_IRON",
+    "washing_iron": "WASH_IRON",
+    "starching_iron": "STARCHING_IRON",
+    "starching_wash": "STARCHING_WASH",
+    "starch + iron": "STARCHING_IRON",
+    "starch + wash": "STARCHING_WASH",
 }
 
 
@@ -142,20 +144,6 @@ def company_password_required(view_func):
     return wrapper
 
 
-def settings_unlocked(request, branch):
-    return (
-        request.session.get("settings_unlocked_branch_id")
-        == branch.pk
-    )
-
-
-def price_list_unlocked(request, branch):
-    return (
-        request.session.get("price_list_unlocked_branch_id")
-        == branch.pk
-    )
-
-
 def _get_staff_name(request):
     return "Soft Laundry Staff"
 
@@ -179,7 +167,7 @@ def login_view(request):
 
     if request.method == "POST":
         branch_code = request.POST.get("branch_code", "").strip()
-        entered_password = request.POST.get("password", "").strip()
+        entered_password = request.POST.get("password", "")
 
         master_password = secrets.compare_digest(
             entered_password,
@@ -230,6 +218,17 @@ def _parse_decimal(raw_value, default=Decimal("0.00")):
         return max(Decimal("0.00"), value)
     except (InvalidOperation, AttributeError, TypeError, ValueError):
         return default
+
+
+def _total_amount_expression(prefix=""):
+    """Match the Order.total_amount calculation using database fields."""
+    return ExpressionWrapper(
+        F(f"{prefix}subtotal")
+        + F(f"{prefix}express_fee")
+        + F(f"{prefix}fulfillment_fee")
+        - F(f"{prefix}discount"),
+        output_field=DecimalField(max_digits=12, decimal_places=2),
+    )
 
 
 def _get_master_garment_catalog():
@@ -367,10 +366,12 @@ def home(request):
         branch=branch
     ).count()
 
-    outstanding_followups = Order.objects.filter(
-        branch=branch,
-        total_amount__gt=F("amount_paid"),
-    ).order_by("-created_at")
+    outstanding_followups = (
+        Order.objects.filter(branch=branch)
+        .annotate(_calculated_total=_total_amount_expression())
+        .filter(_calculated_total__gt=F("amount_paid"))
+        .order_by("-created_at", "-pk")
+    )
 
     return render(request, "index.html", {
         **_branch_context(request),
@@ -395,7 +396,7 @@ def price_list_view(request):
             password = request.POST.get("password", "")
 
             if check_password(password, SETTINGS_PASSWORD_HASH):
-                request.session["price_list_unlocked_branch_id"] = branch.pk
+                request.session["soft_laundry_price_unlocked_branch_id"] = branch.pk
                 messages.success(request, "Price editing unlocked.")
             else:
                 messages.error(request, "Incorrect password.")
@@ -403,7 +404,7 @@ def price_list_view(request):
             return redirect("orders:price_list")
 
         if action == "lock":
-            request.session.pop("price_list_unlocked_branch_id", None)
+            request.session.pop("soft_laundry_price_unlocked_branch_id", None)
             messages.success(request, "Price editing locked.")
             return redirect("orders:price_list")
 
@@ -797,7 +798,7 @@ def records_view(request):
     orders = (
         Order.objects.filter(branch=branch)
         .prefetch_related("garments")
-        .order_by("created_at", "id")
+        .order_by("-created_at", "-id")
     )
 
     for order in orders:
@@ -810,8 +811,8 @@ def records_view(request):
                 branch,
             )
 
-    grand_total = orders.aggregate(
-        amount=Sum("total_amount")
+    grand_total = Order.objects.filter(branch=branch).aggregate(
+        amount=Sum(_total_amount_expression())
     )["amount"] or Decimal("0.00")
 
     return render(request, "records.html", {
@@ -821,6 +822,47 @@ def records_view(request):
     })
 
 
+
+# =========================================================
+# DELETE ORDER (PASSWORD PROTECTED)
+# =========================================================
+
+import secrets
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.shortcuts import get_object_or_404
+
+@company_password_required
+@require_POST
+def order_delete_view(request, order_id):
+    branch = request.current_branch
+
+    entered_password = request.headers.get(
+        "X-Delete-Password", ""
+    )
+
+    if not secrets.compare_digest(
+        entered_password,
+        "SOFTCEO2026"
+    ):
+        return JsonResponse({
+            "success": False,
+            "message": "Incorrect password."
+        }, status=403)
+
+    order = get_object_or_404(
+        Order,
+        pk=order_id,
+        branch=branch
+    )
+
+    order_number = order.pk
+    order.delete()
+
+    return JsonResponse({
+        "success": True,
+        "message": f"Order #{order_number} permanently deleted."
+    })
 # =========================================================
 # EDIT ORDER
 # =========================================================
@@ -1121,8 +1163,15 @@ def expense_edit_view(request, expense_id):
             messages.success(request, "Expense updated successfully.")
             return redirect("orders:expenses")
 
+    expenses = Expense.objects.filter(
+        branch=request.current_branch
+    ).order_by("-date", "-created_at")
+    total_expenses = expenses.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+
     return render(request, "expenses.html", {
         **_branch_context(request),
+        "expenses": expenses,
+        "total_expenses": total_expenses,
         "expense": expense,
     })
 
@@ -1158,7 +1207,7 @@ def company_settings_view(request):
             password = request.POST.get("settings_password", "")
 
             if check_password(password, SETTINGS_PASSWORD_HASH):
-                request.session["settings_unlocked_branch_id"] = branch.pk
+                request.session["soft_laundry_settings_unlocked_branch_id"] = branch.pk
                 messages.success(request, "Settings unlocked.")
             else:
                 messages.error(request, "Incorrect Settings password.")
@@ -1166,7 +1215,7 @@ def company_settings_view(request):
             return redirect("orders:settings")
 
         if action == "lock":
-            request.session.pop("settings_unlocked_branch_id", None)
+            request.session.pop("soft_laundry_settings_unlocked_branch_id", None)
             messages.success(request, "Settings locked.")
             return redirect("orders:settings")
 
@@ -1263,25 +1312,20 @@ def company_settings_view(request):
 def settings_unlocked(request, branch=None):
     if is_master_admin(request):
         return True
-
     branch = branch or get_current_branch(request)
-
     return bool(
         branch
-        and request.session.get("soft_laundry_settings_unlocked_branch_id")
-        == branch.id
+        and str(request.session.get("soft_laundry_settings_unlocked_branch_id")) == str(branch.pk)
     )
+
 
 def price_list_unlocked(request, branch=None):
     if is_master_admin(request):
         return True
-
     branch = branch or get_current_branch(request)
-
     return bool(
         branch
-        and request.session.get("soft_laundry_price_unlocked_branch_id")
-        == branch.id
+        and str(request.session.get("soft_laundry_price_unlocked_branch_id")) == str(branch.pk)
     )
 
 def master_admin_required(view_func):
@@ -1322,7 +1366,7 @@ def master_admin_dashboard(request):
             ),
         ),
         monthly_sales=Sum(
-            "orders__total_amount",
+            _total_amount_expression("orders__"),
             filter=Q(
                 orders__created_at__year=today.year,
                 orders__created_at__month=today.month,
@@ -1595,3 +1639,21 @@ def master_admin_dashboard(request):
             "month_name": today.strftime("%B %Y"),
         },
     )
+
+from django.shortcuts import get_object_or_404, render
+
+@company_password_required
+def print_order_list_view(request, order_id):
+    branch = request.current_branch
+
+    order = get_object_or_404(
+        Order.objects.prefetch_related("garments"),
+        pk=order_id,
+        branch=branch
+    )
+
+    return render(request, "print_order_list.html", {
+        "order": order,
+        "garments": order.garments.all(),
+    })
+
